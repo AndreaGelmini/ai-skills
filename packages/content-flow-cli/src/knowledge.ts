@@ -131,6 +131,13 @@ export class KnowledgeStore {
     });
   }
   async readSettings() { return (await this.settings()).value; }
+  async recordReview(): Promise<string> {
+    expect(this.held, 'Review completion requires writer transaction');
+    const s=await this.settings(); expect(s.value.configuration==='approved','Approve setup first');
+    const now=new Date().toISOString();
+    await this.write('.content/settings.json',json({...s.value,last_reviewed_at:now}));
+    return now;
+  }
   async readSetupState(): Promise<unknown> {
     await this.settings();
     try { return JSON.parse(await this.read('.content/setup-draft.json')); }

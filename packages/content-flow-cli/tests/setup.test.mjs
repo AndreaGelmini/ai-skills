@@ -31,9 +31,9 @@ test('updates preserve prior profile, discard does not mutate active state',asyn
 test('withdraw tentative optional proposal; approve without it',async t=>{const r=await fixture(t);await seed(r);const s=await setup(r,'save',{documents:[doc('rubric','test',{provenance:'proposed'})]});await setup(r,'save',{withdraw:[s.unconfirmed[0]]});assert.deepEqual((await setup(r,'read')).unconfirmed,[]);await setup(r,'approve');assert.equal((await new KnowledgeStore(r).list({type:'rubric'})).total,0);});
 test('archive requires confirmation and cannot remove required singleton or last platform',async t=>{const r=await fixture(t);await seed(r);let s=await setup(r,'save',{documents:[doc('rubric','weekly experiment',{status:'experimental'})]});const id=s.draft.documents[0].id;await setup(r,'approve');s=await setup(r,'save',{archive:[id]});assert.deepEqual(s.unconfirmed,[id]);await setup(r,'save',{confirm:[id]});await setup(r,'approve');const store=new KnowledgeStore(r);assert.equal((await store.list({type:'rubric'})).total,0);assert.equal((await store.readDocument(id,1)).meta.status,'experimental');await setup(r,'save',{archive:['voice']});await setup(r,'save',{confirm:['voice']});await assert.rejects(setup(r,'approve'),/Missing required fields: voice/);await setup(r,'discard');const platform=(await store.list({type:'platform'})).documents[0].id;await setup(r,'save',{archive:[platform]});await setup(r,'save',{confirm:[platform]});await assert.rejects(setup(r,'approve'),/Missing required fields: platforms/);});
 test('invalid technical fields and provenance are rejected',async t=>{const r=await fixture(t);for(const p of [{technical:{memory_enabled:'true'}},{technical:{memory_support_threshold:0}},{technical:{credentials:'secret'}},{fields:{identity:'declined'}},{documents:[{...doc('voice'),provenance:'guessed'}]}])await assert.rejects(setup(r,'save',p));assert.equal((await setup(r,'read')).draft,null);});
-test('assets are imported as unique copies, inbox can be discovered without vision',async t=>{const r=await fixture(t);const folder=await asset(r,'folder');const p=join(r,folder.path,'avatar.png');const bytes=Buffer.from([1,2,3,4]);await writeFile(p,bytes);const a=await asset(r,'import',p),b=await asset(r,'import',p);assert.notEqual(a.path,b.path);assert.deepEqual(await readFile(join(r,a.path)),bytes);assert.deepEqual(await readFile(p),bytes);const list=await asset(r,'list');assert.equal(list.files.length,3);assert.equal(list.files.filter(x=>x.imported).length,2);await setup(r,'save',{...complete(),documents:[...complete().documents,doc('visual-identity','Avatar brief',{assets:[a.path]})]});await setup(r,'approve');assert.equal((await new KnowledgeStore(r).list({type:'visual-identity'})).documents[0].assets[0],a.path);});
+test('assets reuse byte-identical managed copies, inbox can be discovered without vision',async t=>{const r=await fixture(t);const folder=await asset(r,'folder');const p=join(r,folder.path,'avatar.png');const bytes=Buffer.from([1,2,3,4]);await writeFile(p,bytes);const a=await asset(r,'import',p),b=await asset(r,'import',p);assert.equal(a.path,b.path);assert.equal(b.deduplicated,true);assert.equal(a.sha256,b.sha256);assert.deepEqual(await readFile(join(r,a.path)),bytes);assert.deepEqual(await readFile(p),bytes);const list=await asset(r,'list');assert.equal(list.files.length,2);assert.equal(list.files.filter(x=>x.imported).length,1);await setup(r,'save',{...complete(),documents:[...complete().documents,doc('visual-identity','Avatar brief',{assets:[a.path]})]});await setup(r,'approve');assert.equal((await new KnowledgeStore(r).list({type:'visual-identity'})).documents[0].assets[0],a.path);});
 test('missing referenced asset prevents approval; symlink asset directory refused', {skip:process.platform==='win32'},async t=>{const r=await fixture(t);await asset(r,'folder');const p=join(r,'avatar.png');await writeFile(p,'image');const a=await asset(r,'import',p);await rm(join(r,a.path));await setup(r,'save',{...complete(),documents:[...complete().documents,doc('visual-identity','Avatar',{assets:[a.path]})]});await assert.rejects(setup(r,'approve'));assert.equal((await setup(r,'read')).configuration,'pending');await rm(join(r,'.content/assets'),{recursive:true});await symlink(r,join(r,'.content/assets'),'dir');await assert.rejects(asset(r,'folder'),/Invalid asset directory/);});
-test('public CLI version, setup, list/search/read, save/archive/approve',async t=>{const r=await fixture(t,false);assert.equal(run(r,['--version']).stdout.trim(),'0.4.1');assert.equal(run(r,['check']).status,1);val(run(r,['init']));val(run(r,['setup','save'],complete()));assert.equal(val(run(r,['knowledge','list'])).total,0);val(run(r,['setup','approve']));assert.equal(val(run(r,['knowledge','search','--query','VOICE','--domain','profile'])).total,1);assert.equal(val(run(r,['knowledge','read','voice','identity'])).documents.length,2);const staged=val(run(r,['knowledge','save'],doc('rubric','test content')));const id=staged.draft.documents[0].id;val(run(r,['knowledge','approve']));val(run(r,['knowledge','archive',id]));assert.equal(run(r,['knowledge','approve']).status,2);val(run(r,['setup','save'],{confirm:[id]}));val(run(r,['knowledge','approve']));assert.equal(val(run(r,['knowledge','read',id,'--version-number','1'])).documents[0].meta.version,1);assert.equal(val(run(r,['knowledge','list','--type','rubric'])).total,0);val(run(r,['knowledge','reindex']));});
+test('public CLI version, setup, list/search/read, save/archive/approve',async t=>{const r=await fixture(t,false);assert.equal(run(r,['--version']).stdout.trim(),'0.4.2');assert.equal(run(r,['check']).status,1);val(run(r,['init']));val(run(r,['setup','save'],complete()));assert.equal(val(run(r,['knowledge','list'])).total,0);val(run(r,['setup','approve']));assert.equal(val(run(r,['knowledge','search','--query','VOICE','--domain','profile'])).total,1);assert.equal(val(run(r,['knowledge','read','voice','identity'])).documents.length,2);const staged=val(run(r,['knowledge','save'],doc('rubric','test content')));const id=staged.changed.documents[0].id;val(run(r,['knowledge','approve']));val(run(r,['knowledge','archive',id]));assert.equal(run(r,['knowledge','approve']).status,2);val(run(r,['setup','save'],{confirm:[id]}));val(run(r,['knowledge','approve']));assert.equal(val(run(r,['knowledge','read',id,'--version-number','1'])).documents[0].meta.version,1);assert.equal(val(run(r,['knowledge','list','--type','rubric'])).total,0);val(run(r,['knowledge','reindex']));});
 
 test('communication inspirations are optional; unknown, deferred and declined stay distinct',async t=>{
   const r=await fixture(t);let s=await setup(r,'read');
@@ -65,4 +65,44 @@ test('inspirations have independent identity, provenance, discovery and lifecycl
   const remaining=ids.find(id=>id!==inferred);
   await setup(r,'save',{archive:[remaining]});await setup(r,'save',{confirm:[remaining]});s=await setup(r,'approve');
   assert.equal(s.states.inspirations,'unanswered');assert.equal(s.states.examples,'answered');
+});
+
+test('compact writes report affected IDs, preserve full read and never require jq',async t=>{
+  const r=await fixture(t);const s=val(run(r,['setup','save'],complete()));
+  assert.equal(s.changed.documents.length,6);assert.ok(!('draft' in s));assert.ok(!('active_documents' in s));assert.deepEqual(s.missing,[]);
+  const full=val(run(r,['setup','save','--full'],{technical:{startup_status:false}}));
+  assert.equal(full.draft.documents.length,6);assert.deepEqual(full.changed.technical,['startup_status']);
+  const pick=val(run(r,['setup','read','--select','technical.startup_status,states.voice,missing,technical.absent']));
+  assert.equal(pick['technical.startup_status'],false);assert.equal(pick['states.voice'],'answered');assert.deepEqual(pick.unavailable,['technical.absent']);
+  assert.equal(run(r,['setup','save','--select','technical'],{technical:{startup_status:true}}).status,2);
+  assert.equal((await setup(r,'read')).technical.startup_status,false);
+  const approved=val(run(r,['setup','approve']));assert.equal(approved.changed.approved.length,6);
+  assert.ok(JSON.stringify(s).length<JSON.stringify(full).length);
+  assert.equal(val(run(r,['knowledge','reindex'])).total,6);
+});
+test('optional execution profiles and review policy persist only on approval; review clock is independent',async t=>{
+  const r=await fixture(t);await seed(r);const initial=JSON.parse(await readFile(join(r,'.content/settings.json'),'utf8'));
+  const preferences={profile_evolution:{mode:'mixed',review_interval_days:7},delegation:{enabled:true,profiles:{light:{model:'opencode/big-pickle'},balanced:{model:'gpt-test',reasoning_effort:'low'}},fallback:'ask'}};
+  await setup(r,'save',{technical:preferences});assert.equal((await setup(r,'read')).active_technical.delegation,undefined);
+  assert.equal(run(r,['review','complete']).status,2);
+  await setup(r,'approve');const settings=JSON.parse(await readFile(join(r,'.content/settings.json'),'utf8'));
+  assert.equal(settings.last_reviewed_at,initial.last_reviewed_at);assert.deepEqual(settings.delegation,preferences.delegation);
+  const status=val(run(r,['review','status']));assert.equal(status.editorial_review.due,false);assert.equal(Date.parse(status.editorial_review.next_review_at)-Date.parse(settings.last_reviewed_at),7*86400000);
+  const manifest=settings.active_manifest;const completed=val(run(r,['review','complete']));assert.equal(completed.editorial_review.due,false);
+  assert.equal(JSON.parse(await readFile(join(r,'.content/settings.json'),'utf8')).active_manifest,manifest);
+  for(const technical of [{profile_evolution:{mode:'invalid',review_interval_days:7}},{profile_evolution:{mode:'mixed',review_interval_days:0}},{delegation:{enabled:true,profiles:{light:{model:'foo#low'}},fallback:'ask'}},{delegation:{enabled:true,profiles:{deep:{model:'foo',api_key:'secret'}},fallback:'ask'}}])await assert.rejects(setup(r,'save',{technical}));
+  assert.equal((await setup(r,'read')).draft,null);
+});
+test('legacy schema 2 approved workspace without review timestamp remains usable',async t=>{
+  const r=await fixture(t);await seed(r);const p=join(r,'.content/settings.json');const s=JSON.parse(await readFile(p,'utf8'));delete s.last_reviewed_at;await writeFile(p,JSON.stringify(s));
+  assert.equal(val(run(r,['review','status'])).editorial_review.enabled,false);
+  await setup(r,'save',{technical:{profile_evolution:{mode:'review',review_interval_days:7}}});await setup(r,'approve');
+  assert.equal(val(run(r,['review','status'])).editorial_review.due,true);
+  assert.equal(val(run(r,['review','complete'])).editorial_review.due,false);
+});
+test('different bytes or same name are not mistaken for duplicate assets',async t=>{
+  const r=await fixture(t);const p=join(r,'avatar.png');await writeFile(p,'first');const a=await asset(r,'import',p);
+  await writeFile(p,'other');const b=await asset(r,'import',p);assert.notEqual(a.path,b.path);assert.equal(b.deduplicated,false);
+  const copy=join(r,'renamed.png');await writeFile(copy,'first');assert.equal((await asset(r,'import',copy)).path,a.path);
+  assert.equal((await readFile(join(r,a.path),'utf8')),'first');
 });

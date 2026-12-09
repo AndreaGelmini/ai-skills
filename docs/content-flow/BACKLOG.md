@@ -1,6 +1,6 @@
 # Ideas to evaluate after setup v2 (not committed scope)
 
-## Communication inspirations — implemented in 0.4.1; real-agent test pending
+## Communication inspirations — implemented in 0.4.1; real-agent tests completed
 
 Optional setup question: which creators, blogs, newsletters or profiles does the user admire, and which concrete communication traits are appealing? Separate authentic author examples from external inspirations. Store a meaningful independent inspiration document (or coherent collection) with link, admired technique, context and limits; no copying another author's signature phrasing or assigning inferred style as the user's own. Test during drafting as a proposal, not a voice override. The user approved this extension before the next setup test. The CLI now supports optional `inspirations` and independent profile documents of type `inspiration`; setup references and regression tests were updated. No separate skill needed.
 
@@ -17,3 +17,7 @@ Keep local Content Flow artifacts and Knowledge Store authoritative. Start with 
 First test manual upload / Google Drive document projection, including update and source deletion behavior. Then evaluate an optional externally configured MCP/CLI adapter (e.g. [community project](https://github.com/jacob-bd/gemini-notebook-mcp-cli)); personal-account implementations may depend on Google browser sessions and undocumented endpoints, not stable public APIs. Google's [commercial Enterprise API](https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-notebooks) is a different entitlement. Check current provider capabilities and terms at implementation time. Do not install or capture cookies automatically, expose a remote MCP endpoint or transmit workspace material without explicit permission. Do not make any Google account/paid tier a prerequisite for Content Flow. Consider n8n only for a provider-supported handoff after a manual spike, not as a workaround for unstable auth.
 
 Acceptance experiment: use the same 5–10 known sources and compare local agent versus notebook research, verify original citations, novel but supported angles, counterevidence, time/token costs and privacy/sync burden. Run a second experiment using a small selected published corpus; decide on a provider-neutral export contract only if it adds value. Keep provider-specific integration deferred until it works reliably with explicit opt-in and a manual fallback.
+
+## Deferred from 0.4.2
+
+Generic value/empty predicates beyond read projections and existing filters; arbitrary host skill search paths beyond the known resolver paths; actual stand-up and contextual evolution prompts in their future consumer skills. Evaluate only with real usage. No additional orchestration or named-agent configuration.

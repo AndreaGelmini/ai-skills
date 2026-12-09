@@ -50,6 +50,20 @@ The successful OpenCode + Big Pickle setup trial prompted a storage refinement, 
 
 Proposed technical realization: [Knowledge Store contract](KNOWLEDGE-STORE.md). Implementation details not explicitly discussed (manifest-based atomic selection, precise metadata, command flags) are defaults to verify during coding.
 
+## Post 0.4.1 real-agent trials
+
+| Decision | Accepted direction |
+|---|---|
+| D37 | Compact write receipts by default; full metadata on request, read projections with `--select`; no general jq clone |
+| D38 | Native dependency lookup first, then deterministic local skill resolution; no automatic installation or permission bypass |
+| D39 | Byte-identical asset reuse, preserve existing copies and historical references |
+| D40 | Profile as an evolving baseline; distinguish personal preference changes from evidence-based performance claims; user confirms updates |
+| D41 | Explicit iterative semantic review via generic subagent with a skill-local prompt, narrow context and parent verification; no host-specific specialized agents |
+| D42 | Optional execution profiles light/balanced/deep: user configures model and effort, skill chooses class, host verifies support, ask on fallback |
+| D43 | Configurable immediate/mixed/review/manual evolution policy and optional review interval; deterministic timestamp/scanning, no scheduler or separate AI stand-up skill |
+
+Implement stand-up and contextual evolution hooks progressively in existing consumers, not a generic event engine. No autonomous knowledge promotion.
+
 ## Latest implementation constraints
 
 Skill Builder conventions apply: concise English instructions, conversation-language outputs, meaningful routing descriptions, one job, aim well below 500 words. Keep private scripts/references/assets within skill; shared resources in the nearest common parent, without runtime duplication. TypeScript or Python scripts for deterministic operations. Existing repo skills remain independent. No new feature without explicit scope decision.

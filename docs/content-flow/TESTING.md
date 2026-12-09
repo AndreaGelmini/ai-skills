@@ -1,6 +1,6 @@
 # Test Content Setup v2 locally
 
-Use a new disposable workspace for schema 2; retain the old project and its session transcript. Do not delete `.content` to make the new CLI work. Commands below assume a POSIX shell and Node.js >=22.20; replace paths as appropriate.
+Use a new disposable workspace for schema 2 or a backed-up existing 0.4.x schema 2 test workspace for targeted updates; retain the old project and its session transcript. Do not delete `.content` to make the new CLI work. Commands below assume a POSIX shell and Node.js >=22.20; replace paths as appropriate.
 
 ```sh
 cd ~/Projects/ai-skills
@@ -10,7 +10,7 @@ cd packages/content-flow-cli
 npm install
 npm test
 npm link
-content-flow --version  # 0.4.1
+content-flow --version  # 0.4.2
 ```
 
 If npm link fails due to an unwritable global prefix, use a user-owned prefix or a PATH wrapper for the verified local `dist/cli.js`; never install an unverified registry package. Build and install from the same checkout.
@@ -59,3 +59,27 @@ No migration, n8n, NotebookLM or paid calls required. Do not commit personal pro
 ## 0.4.1 validation note
 
 The new optional inspiration document type and coverage logic were checked locally in isolation. Two integration regression tests were added to `tests/setup.test.mjs` (optional field states, independent documents/provenance/discovery/archive). The full package suite could not be rerun in the current environment because the full checkout was unavailable. Run `npm test` before the new real-agent trial; prior 0.4.0 test results are not a claim about 0.4.1.
+
+## 0.4.2 targeted real-agent acceptance
+
+Reinstall the updated content-setup skill including its prompts directory, and rebuild/link CLI 0.4.2 from the same checkout. Back up the existing approved 0.4.1 test workspace; no reset or migration required. Do not rerun an entire interview solely to test an update.
+
+1. In a workspace with interview-loop installed locally, run `content-flow skill resolve interview-loop`. Exercise native lookup first, resolver fallback, and separately missing dependency fallback. Verify no installation or permission bypass.
+2. Run `content-flow setup read --select configuration,active_manifest,states,missing,technical.delegation`. A missing path is explicitly unavailable; false/null are values. Check compact write receipt and `--full` during an authorized update. No jq/Python needed.
+3. Explicitly invoke content-setup for a focused review of identity/voice and privacy boundaries. Accept review, inspect the generic subagent's findings, correct at least one keep/remove decision, inspect the revised prose, and approve only after satisfaction. Verify the child does not write to the store (use host read-only permissions where supported), the parent persists accepted documents, and untouched revisions remain unchanged. Decline or try a host without delegation; offer direct review only with consent.
+4. Configure optional balanced execution profile and evolution policy (e.g. mixed with 7 days). Verify actual child model/effort in host metadata, not self-report. Test unsupported model/effort: ask before fallback. No automatic cost escalation or provider install. OpenCode 2.4.1 user trial confirmed the host's provider/model#variant form, but actual capability must be verified for each host.
+5. Check `content-flow review status`, explicitly complete a review with `content-flow review complete`, then make an ordinary profile edit. Verify the timestamp did not change with the ordinary edit. Existing approved workspaces without a timestamp are due when reminders are enabled; disabled reminders are not due. No background scheduling.
+6. Import the same permitted asset twice (or identical renamed bytes). Verify the returned relative path is reused with deduplicated true; source and historical duplicates retained. Different bytes get a distinct path.
+7. Export actual CLI/tool events and approved affected Markdown, excluding private data; report active time, corrections, host/model metadata and token usage if available. Compare compact output sizes without double-counting duplicate export events.
+
+The test is acceptance of the focused update/review flow, not a model benchmark. Contextual profile-evolution prompts and stand-up UI are future consumers; review clock and settings alone do not implement those workflows.
+
+### 0.4.2 implementation validation
+
+- All 14 package inputs (8 TypeScript modules, package.json, tsconfig.json and 4 test files) were reconstructed from exact Git blobs and their Git hashes matched.
+- TypeScript 5.8.3 compilation and 42/42 Node test cases passed on Linux as a non-root user (0 failures/skips). Available runtime was Node 22.16.0 and local Node types 25.1.0; this is below the declared Node >=22.20.0 floor and not the declared @types/node major. The declared versions still need verification on a normal checkout.
+- Offline local pack/install smoke test returned version 0.4.2, with the expected engine warning for the available runtime.
+- The repository metadata/link validator source executed against the exact virtual repository tree with filesystem/path simulated: two skills valid, 30 local Markdown links in 14 Markdown files all valid. Native validator CLI invocation and real skill installation/delegation are still part of the user acceptance test.
+- Synthetic 24-document candidate, identical technical boolean patch: full response 13,258 bytes, compact 497 bytes (96.3% smaller). This measures JSON output, not token usage or real session costs.
+
+No model calls, live publishing, external integration or new runtime dependency was introduced by these tests. The real host acceptance trial, not another full interview, is the next gate.

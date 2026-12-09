@@ -1,6 +1,6 @@
-# Content Flow CLI — development 0.4.1
+# Content Flow CLI — development 0.4.2
 
-Node.js >=22.20. TypeScript, no runtime dependencies. Private package; no registry release. Schema 2 replaces the monolithic schema 1 settings. Use a new workspace; old settings are rejected, never migrated or overwritten.
+Node.js >=22.20. TypeScript, no runtime dependencies. Private package; no registry release. Schema 2 replaces the monolithic schema 1 settings. Use a new workspace for schema 1; old settings are rejected, never migrated or overwritten. Existing 0.4.x schema 2 workspaces remain compatible.
 
 ```sh
 npm install
@@ -26,6 +26,17 @@ content-flow asset list
 content-flow asset import /path/to/avatar.png
 ```
 
-List/search use case-insensitive literal matching and return metadata only, bounded by `--limit` (default 50, max 500); archived documents excluded unless explicitly filtered. Read returns selected bodies or historical versions. Index is regenerated after approval or by reindex; list/search independently validate selected revisions and do not trust a stale index. Imported assets are unique local copies; only relative managed paths are accepted in document metadata. The CLI checks presence, not visual meaning or asset-byte integrity after manual edits. No memory learning engine, external integrations, publishing, background jobs or registry package in this increment.
+List/search use case-insensitive literal matching and return metadata only, bounded by `--limit` (default 50, max 500); archived documents excluded unless explicitly filtered. Read returns selected bodies or historical versions. Index is regenerated after approval or by reindex; list/search independently validate selected revisions and do not trust a stale index. Imported assets reuse byte-identical managed files (size + SHA-256); new bytes receive a unique local copy. Existing duplicate files and source files are retained; only relative managed paths are accepted in document metadata. The CLI checks presence, not visual meaning or asset-byte integrity after manual edits. No memory learning engine, external integrations, publishing, background jobs or registry package in this increment.
 
 Storage limits: JSON object frontmatter (YAML 1.2 subset), one writer with a filesystem lock, no automatic stale-lock removal, no arbitrary YAML, no purge or migration. Do not edit approved files, manifests or settings directly; manual draft body edits can be reviewed/confirmed. Orphaned files can remain after an interrupted write; only committed manifest ancestry is approved history. Use a local filesystem supporting hard links and atomic rename. See [Knowledge Store](../../docs/content-flow/KNOWLEDGE-STORE.md).
+
+## 0.4.2: lean tool results and optional preferences
+
+```sh
+content-flow setup read --select states,missing,technical.delegation
+content-flow skill resolve interview-loop
+content-flow review status
+content-flow review complete # only after explicit completed editorial review
+```
+
+Setup/knowledge mutations return compact receipts (affected IDs/keys, unresolved fields and errors) by default; `--full` restores metadata. `--details` remains available for review. Read projections preserve status/errors and distinguish unknown paths from empty values. Optional execution profiles, evolution mode and review reminders use the same candidate approval mechanism; old approved preferences are not automatically changed. No model calls are performed by the CLI. Skill resolution is limited to known project/user directories, checks aliases and conflicts, and cannot grant host permission. Review timing uses UTC elapsed days and is independent of profile updates. See the [CLI contract](../../skills/content-setup/references/cli.md) and [operations reference](../../skills/content-setup/references/operations.md).

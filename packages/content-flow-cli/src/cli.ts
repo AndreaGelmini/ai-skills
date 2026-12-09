@@ -2,7 +2,9 @@
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
 import { check,init } from './workspace.js';
-import { setup } from './setup.js';
+import { setup, review } from './setup.js';
+import { compactSetup, selectors, selectOutput } from './output.js';
+import { resolveSkill } from './skill-resolve.js';
 import { KnowledgeStore, type Filter } from './knowledge.js';
 import { asset } from './assets.js';
 async function stdinJson(): Promise<unknown> { let text = ''; for await (const chunk of process.stdin) text += chunk; return JSON.parse(text); }
@@ -14,16 +16,21 @@ const help = `Usage: content-flow [--workspace PATH] <command>
   knowledge search --query TEXT [same filters]
   knowledge read ID [ID ...] [--version-number N]
   knowledge save (one document JSON stdin, including provenance) | archive ID | approve | reindex
-  asset folder | list | import PATH`;
+  asset folder | list | import PATH
+  skill resolve NAME
+  review status | complete
+  Writes return compact results; --full returns full metadata. Read commands support --select KEY[,KEY] (dotted object keys).`;
 function expect(ok: unknown, msg: string): asserts ok { if (!ok) throw new Error(msg); }
 function integer(x: string|undefined) { if (x === undefined) return undefined; const n = Number(x); expect(/^\d+$/.test(x) && Number.isSafeInteger(n) && n > 0,'Expected positive integer'); return n; }
 try {
-  const {values:v,positionals:p} = parseArgs({options:{workspace:{type:'string'},help:{type:'boolean',short:'h'},version:{type:'boolean'},details:{type:'boolean'},domain:{type:'string'},type:{type:'string'},tag:{type:'string'},status:{type:'string'},query:{type:'string'},limit:{type:'string'},'version-number':{type:'string'}},allowPositionals:true});
+  const {values:v,positionals:p} = parseArgs({options:{workspace:{type:'string'},help:{type:'boolean',short:'h'},version:{type:'boolean'},details:{type:'boolean'},full:{type:'boolean'},select:{type:'string'},domain:{type:'string'},type:{type:'string'},tag:{type:'string'},status:{type:'string'},query:{type:'string'},limit:{type:'string'},'version-number':{type:'string'}},allowPositionals:true});
   if (v.help) console.log(help);
   else if (v.version) console.log(JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version);
   else {
     expect(v.workspace !== '', 'Workspace path cannot be empty'); const root = v.workspace ?? process.cwd();
     const [cmd,action,...args] = p; const store = new KnowledgeStore(root); let result:unknown;
+    const readOnly=cmd==='check'||cmd==='setup'&&action==='read'||cmd==='knowledge'&&['list','search','read'].includes(action)||cmd==='asset'&&action==='list'||cmd==='skill'&&action==='resolve'||cmd==='review'&&action==='status';
+    const paths=v.select===undefined?undefined:selectors(v.select);expect(!paths||readOnly,'--select is supported on read-only commands');
     if ((cmd==='check'||cmd==='init') && p.length===1) result = await (cmd==='check'?check:init)(root);
     else if (cmd==='setup' && p.length===2 && ['read','save','approve','discard'].includes(action)) result = await setup(root,action,action==='save'?await stdinJson():undefined,v.details);
     else if (cmd==='knowledge') {
@@ -35,7 +42,13 @@ try {
       else if (action==='approve' && !args.length) result=await setup(root,'approve',undefined,v.details);
       else throw new Error('Unknown knowledge command');
     } else if (cmd==='asset' && ((['folder','list'].includes(action)&&!args.length)||(action==='import'&&args.length===1))) result=await asset(root,action,args[0]);
+    else if(cmd==='skill'&&action==='resolve'&&args.length===1)result=await resolveSkill(root,args[0]);
+    else if(cmd==='review'&&['status','complete'].includes(action)&&!args.length)result=await review(root,action);
     else throw new Error('Unknown command; use --help');
-    console.log(JSON.stringify(result,null,2)); const status=(result as {status:string}).status; process.exitCode=status==='ok'?0:status==='incomplete'?1:2;
+    const original=result as Record<string,unknown>;const status=original.status;
+    if(!v.full&&!v.details&&((cmd==='setup'&&action!=='read')||(cmd==='knowledge'&&['save','approve','archive'].includes(action))))result=compactSetup(original);
+    if(!v.full&&cmd==='knowledge'&&action==='reindex')result={status,generation:original.generation,total:(original.documents as unknown[]).length,errors:original.errors};
+    if(paths)result=selectOutput(result as Record<string,unknown>,paths);
+    console.log(JSON.stringify(result,null,2)); process.exitCode=status==='ok'?0:status==='incomplete'?1:2;
   }
 } catch (e) { console.log(JSON.stringify({status:'error',errors:[{message:e instanceof Error?e.message:String(e)}]},null,2)); process.exitCode=2; }
