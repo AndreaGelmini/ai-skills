@@ -10,6 +10,7 @@ import { asset } from './assets.js';
 async function stdinJson(): Promise<unknown> { let text = ''; for await (const chunk of process.stdin) text += chunk; return JSON.parse(text); }
 const help = `Usage: content-flow [--workspace PATH] <command>
   --version | --help
+  guide  (shared agent reference, no workspace required)
   check | init
   setup read [--details] | save (JSON stdin) | approve | discard
   knowledge list [--domain DOMAIN] [--type TYPE] [--tag TAG] [--status STATUS] [--limit N]
@@ -26,6 +27,7 @@ try {
   const {values:v,positionals:p} = parseArgs({options:{workspace:{type:'string'},help:{type:'boolean',short:'h'},version:{type:'boolean'},details:{type:'boolean'},full:{type:'boolean'},select:{type:'string'},domain:{type:'string'},type:{type:'string'},tag:{type:'string'},status:{type:'string'},query:{type:'string'},limit:{type:'string'},'version-number':{type:'string'}},allowPositionals:true});
   if (v.help) console.log(help);
   else if (v.version) console.log(JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version);
+  else if (p.length===1 && p[0]==='guide') console.log((await readFile(new URL('../references/cli.md',import.meta.url),'utf8')).trimEnd());
   else {
     expect(v.workspace !== '', 'Workspace path cannot be empty'); const root = v.workspace ?? process.cwd();
     const [cmd,action,...args] = p; const store = new KnowledgeStore(root); let result:unknown;

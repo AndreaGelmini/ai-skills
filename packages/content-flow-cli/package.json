@@ -1,11 +1,11 @@
 {
   "name": "@andreagelmini/content-flow",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.20.0" },
   "bin": { "content-flow": "dist/cli.js" },
-  "files": ["dist"],
+  "files": ["dist", "references/cli.md"],
   "scripts": { "build": "tsc", "test": "npm run build && node --test tests/*.test.mjs", "prepack": "npm run build" },
   "devDependencies": { "@types/node": "^22.0.0", "typescript": "~5.8.3" }
 }

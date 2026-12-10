@@ -1,14 +1,13 @@
-# Setup CLI 0.4.2+ (compatible 0.4.x)
+# Setup contract 0.4.3+ (compatible 0.4.x)
 
-Run in the target workspace (or pass `--workspace PATH`). Use JSON stdin via a safely quoted heredoc or equivalent. JSON output reports structural state, not semantic truth. Read `content-flow --help` for the installed command surface.
+Load `content-flow guide` for the shared CLI reference: selective reads, direct output, exit codes, IDs, compact receipts and managed-file boundaries. This file describes the setup-specific patch and approval contract.
 
 - `content-flow setup read`: candidate and active metadata, technical choices, required/optional states, missing and unconfirmed IDs. `--details` includes changed candidate bodies. `active_technical` always describes the approved selection; `technical` is the candidate when present.
 - `content-flow knowledge read ID [ID ...]`: approved bodies, only the requested documents. `knowledge list --type platform` discovers IDs; `knowledge search --query TEXT` returns metadata. Historical read: `knowledge read ID --version-number 1`.
 - `content-flow setup save`: JSON patch; may include any of `documents`, `technical`, `fields`, `confirm`, `withdraw`, `archive`.
 
 - Setup/knowledge writes return compact receipts: status, configuration, manifest/draft IDs, `changed` (affected document IDs and technical/field keys), missing, unaddressed/blocked optional fields, unconfirmed IDs and errors/warnings. Save returns generated IDs in `changed.documents`; keep those IDs. `--full` restores full metadata; `--details` includes changed bodies on setup writes. Reindex returns generation/count/errors unless `--full` is requested.
-- Read commands support `--select states,missing,technical.delegation`: dotted object paths as literal output keys, with status/errors (and warnings if present) retained. Unknown paths appear in `unavailable`. False, zero and null are preserved. No jq/Python dependency. Existing knowledge list/search filters remain available; arbitrary value/empty predicates are deferred.
-- `content-flow skill resolve NAME` is read-only and works without initialized workspace. It checks known project-local paths first, then known user paths; distinguishes found/not_found/unusable/ambiguous and deduplicates aliases to the same real file. Read only a permitted unique match; discovery does not grant authorization or install anything.
+- For existing approved profiles, use selected setup state and `knowledge read ID` for affected current documents. `--details` does not retrieve approved bodies; never read hardcoded revision paths. Generic value/empty predicates remain deferred.
 - `content-flow review status` calculates due/overdue from approved settings; `content-flow review complete` records an explicitly completed editorial review only in an approved workspace with no pending candidate. Never call it for an ordinary edit or skipped review.
 
 Example patch (illustrative, never copy values into a real profile):

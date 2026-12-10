@@ -10,7 +10,7 @@ cd packages/content-flow-cli
 npm install
 npm test
 npm link
-content-flow --version  # 0.4.2
+content-flow --version  # 0.4.3
 ```
 
 If npm link fails due to an unwritable global prefix, use a user-owned prefix or a PATH wrapper for the verified local `dist/cli.js`; never install an unverified registry package. Build and install from the same checkout.
@@ -83,3 +83,13 @@ The test is acceptance of the focused update/review flow, not a model benchmark.
 - Synthetic 24-document candidate, identical technical boolean patch: full response 13,258 bytes, compact 497 bytes (96.3% smaller). This measures JSON output, not token usage or real session costs.
 
 No model calls, live publishing, external integration or new runtime dependency was introduced by these tests. The real host acceptance trial, not another full interview, is the next gate.
+
+## 0.4.3 focused regression
+
+Update CLI and reinstall content-setup, retaining the existing approved test workspace. Run `content-flow guide` from an uninitialized directory; it should print the bundled reference without creating anything. Verify local pack/install includes the reference. The generic interview-loop needs no change.
+
+Start a fresh session using native explicit skill selection where supported. Repeat the previously failed identity-review request. The agent should read the shared guide, request narrow setup state and delegation settings, retrieve relevant approved documents by ID, and make an actual native generic subagent call with the prompt and balanced profile. No tail/head/sed/jq/Python output filters, hardcoded v1 reads, unnecessary full setup reads or parent-only initial review. Verify child ID and effective model/effort where exposed. Correct a finding and inspect the revised proposal before permitting save. If native activation fails, record that separately; a permitted resolver/manual read is not proof of native activation. If delegation is disabled or unsupported, verify the agent asks before direct review. No new profile interview required.
+
+### 0.4.3 validation scope
+
+The exact changed CLI entry point, guide, package.json and tsconfig were reconstructed and matched their Git blob hashes. TypeScript 5.8.3 compiled the entry point with throwing test doubles for the unchanged workspace modules. Offline local pack/install verified that the guide ships in the package, prints the exact reference without initializing a workspace, advertises itself in help, reports 0.4.3 and rejects an unexpected positional argument. This is an isolated command/packaging smoke test, not a full package build or full integration-suite run. Node 22.16.0 was available; declared Node >=22.20 remains to be tested on a normal checkout. The full suite now contains an additional guide regression (43 cases expected); direct checkout was unavailable due to network/DNS restrictions. The repository metadata and link validator sources passed for both skills against the exact virtual skill tree (8 links across 7 Markdown files), with filesystem/path simulated. Actual native agent activation and delegation are still acceptance checks, not guaranteed by prompt validation.
