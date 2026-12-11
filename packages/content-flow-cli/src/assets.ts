@@ -30,7 +30,7 @@ async function scan(root:string,base:string) {
 }
 export async function asset(workspace: string, action: string, source?: string) {
   const root = resolve(workspace); const store = new KnowledgeStore(root); await store.readSettings();
-  const base = '.content/assets'; const inbox = base + '/inbox';
+  const base = '.content-flow/assets'; const inbox = base + '/inbox';
   if (action === 'folder') return store.transaction(async () => { await directory(root,inbox,true); return {status:'ok',path:inbox}; });
   if (action === 'import') return store.transaction(async () => {
     expect(typeof source === 'string' && source.trim(),'Expected source file'); const file = resolve(root,source);

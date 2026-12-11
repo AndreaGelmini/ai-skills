@@ -1,6 +1,6 @@
 # Test Content Setup v2 locally
 
-Use a new disposable workspace for schema 2 or a backed-up existing 0.4.x schema 2 test workspace for targeted updates; retain the old project and its session transcript. Do not delete `.content` to make the new CLI work. Commands below assume a POSIX shell and Node.js >=22.20; replace paths as appropriate.
+Use a new disposable workspace for schema 2 or a backed-up existing 0.4.x schema 2 test workspace for targeted updates; retain the old project and its session transcript. For an existing schema 2 workspace under `.content`, follow the 0.4.5 migration section below before invoking setup. Never delete or rename the legacy store manually. Commands below assume a POSIX shell and Node.js >=22.20; replace paths as appropriate.
 
 ```sh
 cd ~/Projects/ai-skills
@@ -10,7 +10,7 @@ cd packages/content-flow-cli
 npm install
 npm test
 npm link
-content-flow --version  # 0.4.4
+content-flow --version  # 0.4.5
 ```
 
 If npm link fails due to an unwritable global prefix, use a user-owned prefix or a PATH wrapper for the verified local `dist/cli.js`; never install an unverified registry package. Build and install from the same checkout.
@@ -45,7 +45,7 @@ content-flow knowledge search --query tutorial
 content-flow asset list
 ```
 
-Inspect `.content/settings.json` (technical only) and `.content/knowledge/` (Markdown revisions, manifest, derived index). Update just one rubric or voice through the skill and check prior versions remain available. Try archive via skill, verify default list excludes archived entity and explicit history still works. Test missing interview-loop in a separate workspace: one notice then fallback. Verify declined vs deferred vs unknown and no automatic publishing or external transfer.
+Inspect `.content-flow/settings.json` (technical only) and `.content-flow/knowledge/` (Markdown revisions, manifest, derived index). Update just one rubric or voice through the skill and check prior versions remain available. Try archive via skill, verify default list excludes archived entity and explicit history still works. Test missing interview-loop in a separate workspace: one notice then fallback. Verify declined vs deferred vs unknown and no automatic publishing or external transfer.
 
 Repository validators from the source checkout:
 
@@ -54,7 +54,7 @@ node skills/create-skill/scripts/validate-skill-metadata.mjs skills/content-setu
 node skills/create-skill/scripts/validate-skill-links.mjs skills/content-setup skills/interview-loop
 ```
 
-No migration, n8n, NotebookLM or paid calls required. Do not commit personal profiles, assets or credentials to the development repository.
+Fresh workspaces need no migration, n8n, NotebookLM or paid calls. Do not commit personal profiles, assets or credentials to the development repository.
 
 ## 0.4.1 validation note
 
@@ -107,3 +107,17 @@ Repeat the identity-review request with explicit native skill activation or perm
 - The changed CLI entry point was also compiled with throwing test doubles for unrelated, unchanged modules. An isolated offline pack/install smoke test verified version 0.4.4, init, references sync, missing workspace behavior, help, removal of guide, and preservation of settings, ideas and unrelated reference files. This is not a full package integration test.
 - Repository skill metadata/link validator sources passed against the exact virtual skill/reference tree and relevant README/catalog (two skills, 15 local Markdown links in 11 files); filesystem/path were simulated.
 - Full checkout was unavailable due to DNS/network restrictions. The full suite now has 48 cases, including the updated setup integration test; run npm test on the normal checkout. Available Node 22.16.0 and local Node types 25.1.0 differ from declared Node >=22.20 and @types/node 22. Native host execution and effective subagent model/effort are acceptance checks, not guarantees from prompt validation.
+
+## 0.4.5 namespace migration and focused acceptance
+
+Close all agents in the workspace; back up the legacy directory and do not run the old CLI concurrently. Update and rebuild/link CLI 0.4.5; reinstall content-setup. In the existing schema 2 workspace run `content-flow migrate` once. The command keeps .content intact, checks legacy hashes, rewrites structured asset locators and manifest paths/hashes, preserves IDs, versions, timestamps, technical choices and valid draft confirmation marks, validates the relocated history and copies shared references. A pre-existing .content-flow is refused. No schema 1 conversion. Literal paths in prose are retained and reported for review; do not delete the original backup. Old skills/references copies are left untouched. New workspaces use init normally. Never point an older CLI at the migrated workspace for updates.
+
+Run `content-flow check`, `content-flow setup read --select configuration,active_manifest,unconfirmed,missing`, `content-flow knowledge read identity`, a known historical revision if present, `content-flow asset list`, `content-flow references sync`. Verify .content-flow/references/skills contains both references. Repeat the focused review from 0.4.4; check native model/effort arguments and feedback. Do not redo the initial interview. Move on to idea-interview after this targeted acceptance; record nonblocking refinements in backlog.
+
+### 0.4.5 implementation validation
+
+- Direct Git checkout was blocked by DNS. All 21 package/build/test/reference inputs (10 TypeScript modules, 6 test files, package.json, tsconfig.json, copy-references script and 2 canonical Markdown files) were reconstructed and checked against the exact Git blob hashes. Full runtime compiled without test doubles using TypeScript 5.8.3.
+- Full suite passed 54/54 tests on Linux as a non-root user (0 failures/skips), including six migration cases and existing regressions. The final rerun included rejection of a partial destination when legacy data exists. The migration fixture checks history, asset bytes, valid and invalid draft confirmations, continued approval after migration, unchanged original hashes, and refusal of schema 1, missing assets, symlinks, tampered historical revisions and locks.
+- Offline npm pack/install smoke test verified version 0.4.5 and byte-identical distribution of both references in the new namespace, including idempotent sync. Available Node 22.16.0 and local Node types 25.1.0 differ from declared Node >=22.20 and @types/node 22; the installed package emitted the expected engine warning. Verify on the normal user runtime.
+- Repository skill metadata and link validator sources passed against the exact virtual skill/reference and related document tree (2 skills, 17 relative links across 13 Markdown files; filesystem simulated).
+- Real user workspace migration and host activation/model delegation remain acceptance checks. No user data was used in the migration fixture or committed to the repository.

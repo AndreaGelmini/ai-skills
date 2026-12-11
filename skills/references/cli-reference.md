@@ -5,8 +5,9 @@ Check `content-flow --version` against the calling skill's minimum version. Run 
 ## Workspace and shared references
 
 - `content-flow check`: read-only structural preflight. Run before initialization or workspace operations.
+- `content-flow migrate`: explicitly relocate a legacy schema 2 .content store to .content-flow, retaining the original. Close other sessions first; run only with user permission. Refuses an existing destination, schema 1 and integrity conflicts.
 - `content-flow init`: create missing workspace paths and missing shared references; never overwrite existing files. Use for first setup or missing resources in an existing workspace. Does not approve a profile.
-- `content-flow references sync`: explicitly refresh the two distributed files in `skills/references/` from the installed CLI package. Use after updating the CLI. Replaces those two files if different; does not change settings, drafts, ideas, skills or unrelated files. No network access.
+- `content-flow references sync`: explicitly refresh the two distributed files in `.content-flow/references/skills/` from the installed CLI package. Use after updating the CLI. Replaces those two files if different; does not change settings, drafts, ideas, skills or unrelated files. No network access.
 
 ## Setup
 
@@ -31,7 +32,7 @@ Check `content-flow --version` against the calling skill's minimum version. Run 
 
 ## Dependencies and review
 
-- `content-flow skill resolve NAME`: read-only lookup in known local/user skill directories. Use after native discovery fails; see `skills/references/skill-catalog.md`.
+- `content-flow skill resolve NAME`: read-only lookup in known local/user skill directories. Use after native discovery fails; see `.content-flow/references/skills/skill-catalog.md`.
 - `content-flow review status`: read approved review timing, no background scheduler.
 - `content-flow review complete`: record explicit completed editorial review only with approved workspace and no pending candidate. Ordinary edits or skipped reviews do not reset timing.
 

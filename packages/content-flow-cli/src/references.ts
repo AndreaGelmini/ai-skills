@@ -17,21 +17,21 @@ async function exists(path: string, kind: 'directory'|'file') {
 export async function syncReferences(workspace: string, refresh = true) {
   const result = {...await check(workspace), updated: [] as string[], unchanged: [] as string[]};
   if (result.status !== 'ok') return result;
-  const root = resolve(workspace), skills = join(root,'skills'), dir = join(skills,'references');
-  let current = 'skills/references';
+  const root = resolve(workspace), skills = join(root,'.content-flow','references'), dir = join(skills,'skills');
+  let current = '.content-flow/references/skills';
   try {
     const sources = await Promise.all(names.map(name=>readFile(new URL('./references/'+name,import.meta.url))));
     const hasSkills = await exists(skills,'directory');
     const hasDir = hasSkills && await exists(dir,'directory');
     const present: boolean[] = [];
     for (const name of names) {
-      current = 'skills/references/'+name;
+      current = '.content-flow/references/skills/'+name;
       present.push(hasDir && await exists(join(dir,name),'file'));
     }
-    if (!hasSkills) { current='skills'; await mkdir(skills); result.created.push(current); }
-    if (!hasDir) { current='skills/references'; await mkdir(dir); result.created.push(current); }
+    if (!hasSkills) { current='.content-flow/references'; await mkdir(skills); result.created.push(current); }
+    if (!hasDir) { current='.content-flow/references/skills'; await mkdir(dir); result.created.push(current); }
     for (const [i,name] of names.entries()) {
-      current = 'skills/references/'+name;
+      current = '.content-flow/references/skills/'+name;
       const target = join(dir,name), source = sources[i];
       if (present[i]) {
         if (source.equals(await readFile(target))) { result.unchanged.push(current); continue; }

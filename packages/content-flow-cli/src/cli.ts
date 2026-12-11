@@ -2,6 +2,7 @@
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
 import { check } from './workspace.js';
+import { migrate } from './migration.js';
 import { initializeWorkspace, syncReferences } from './references.js';
 import { setup, review } from './setup.js';
 import { compactSetup, selectors, selectOutput } from './output.js';
@@ -12,6 +13,7 @@ async function stdinJson(): Promise<unknown> { let text = ''; for await (const c
 const help = `Usage: content-flow [--workspace PATH] <command>
   --version | --help
   check | init
+  migrate  (copy and relocate a legacy schema 2 .content workspace)
   references sync  (refresh local shared Markdown references)
   setup read [--details] | save (JSON stdin) | approve | discard
   knowledge list [--domain DOMAIN] [--type TYPE] [--tag TAG] [--status STATUS] [--limit N]
@@ -34,6 +36,7 @@ try {
     const readOnly=cmd==='check'||cmd==='setup'&&action==='read'||cmd==='knowledge'&&['list','search','read'].includes(action)||cmd==='asset'&&action==='list'||cmd==='skill'&&action==='resolve'||cmd==='review'&&action==='status';
     const paths=v.select===undefined?undefined:selectors(v.select);expect(!paths||readOnly,'--select is supported on read-only commands');
     if ((cmd==='check'||cmd==='init') && p.length===1) result = await (cmd==='check'?check:initializeWorkspace)(root);
+    else if(cmd==='migrate'&&p.length===1)result=await migrate(root);
     else if(cmd==='references'&&action==='sync'&&!args.length)result=await syncReferences(root);
     else if (cmd==='setup' && p.length===2 && ['read','save','approve','discard'].includes(action)) result = await setup(root,action,action==='save'?await stdinJson():undefined,v.details);
     else if (cmd==='knowledge') {

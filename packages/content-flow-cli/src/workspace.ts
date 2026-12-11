@@ -3,8 +3,8 @@ import { access, lstat, readFile, mkdir, mkdtemp, writeFile, link, rm } from 'no
 import { resolve, join } from 'node:path';
 
 const layout = [
-  { path: '.content', kind: 'directory' },
-  { path: '.content/settings.json', kind: 'file' },
+  { path: '.content-flow', kind: 'directory' },
+  { path: '.content-flow/settings.json', kind: 'file' },
   { path: 'ideas', kind: 'directory' },
 ] as const;
 const defaults = { schema_version: 2, configuration: 'pending', active_manifest: null, publishing_mode: 'manual' } as const;
@@ -33,8 +33,8 @@ export async function check(workspace: string): Promise<Report> {
     await access(root, constants.R_OK | constants.W_OK | constants.X_OK);
   } catch (error) { fail(result, '.', error); return result; }
   for (const entry of layout) {
-    if (entry.kind === 'file' && (result.missing.includes('.content') || result.errors.some(e => e.path === '.content'))) {
-      if (result.missing.includes('.content')) result.missing.push(entry.path);
+    if (entry.kind === 'file' && (result.missing.includes('.content-flow') || result.errors.some(e => e.path === '.content-flow'))) {
+      if (result.missing.includes('.content-flow')) result.missing.push(entry.path);
       continue;
     }
     const path = join(root, entry.path);
@@ -44,15 +44,24 @@ export async function check(workspace: string): Promise<Report> {
       await access(path, constants.R_OK | constants.W_OK | (entry.kind === 'directory' ? constants.X_OK : 0));
       if (entry.kind === 'file') {
         const settings = JSON.parse(await readFile(path, 'utf8'));
-        if (settings?.schema_version !== 2) throw new Error('Expected schema 2 workspace; existing settings unchanged. Use a new workspace for 0.4.0.');
+        if (settings?.schema_version !== 2) throw new Error('Expected schema 2 workspace; existing settings unchanged. Schema 1 requires a new workspace.');
         if (!['pending', 'approved'].includes(settings.configuration)) throw new Error('Invalid configuration state');
         if (settings.active_manifest !== null && (typeof settings.active_manifest !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(settings.active_manifest))) throw new Error('Invalid active manifest');
         result.configuration = settings.configuration;
       }
     } catch (error) { if (code(error) === 'ENOENT') result.missing.push(entry.path); else fail(result, entry.path, error); }
   }
+  // Do not initialize a second empty store, even if a destination directory
+  // was created manually but has no settings yet.
+  if (!result.errors.length && result.missing.includes('.content-flow/settings.json')) {
+    try {
+      await lstat(join(root,'.content'));
+      fail(result,'.content','Legacy workspace found; run content-flow migrate explicitly. Existing data unchanged.');
+      return result;
+    } catch(old) { if(code(old)!=='ENOENT') { fail(result,'.content',old); return result; } }
+  }
   if (!result.errors.length && result.missing.length) result.status = 'incomplete';
-  if (result.missing.includes('.content/settings.json') && !result.missing.includes('ideas') && !result.errors.length) result.warnings.push({ path: '.content/settings.json', message: 'Ideas directory exists; missing settings will start as pending, not be reconstructed.' });
+  if (result.missing.includes('.content-flow/settings.json') && !result.missing.includes('ideas') && !result.errors.length) result.warnings.push({ path: '.content-flow/settings.json', message: 'Ideas directory exists; missing settings will start as pending, not be reconstructed.' });
   return result;
 }
 async function createSettings(path: string): Promise<void> {
@@ -69,8 +78,8 @@ export async function init(workspace: string): Promise<Report> {
       if (!before.missing.includes(entry.path)) continue;
       current = entry.path;
       if (entry.kind === 'file') {
-        if (!(await lstat(join(root, '.content'))).isDirectory()) throw new Error('Invalid settings parent');
-        await createSettings(join(root, '.content'));
+        if (!(await lstat(join(root, '.content-flow'))).isDirectory()) throw new Error('Invalid settings parent');
+        await createSettings(join(root, '.content-flow'));
       } else await mkdir(join(root, entry.path), { mode: 0o700 });
       created.push(entry.path);
     }

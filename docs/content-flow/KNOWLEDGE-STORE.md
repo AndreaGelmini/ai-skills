@@ -21,8 +21,9 @@ Technical settings remain JSON: schema version, configuration, default language/
 Illustrative paths; directories are created only when needed. Stable IDs are not title-derived after creation.
 
 ```text
-.content/
+.content-flow/
   settings.json                 # schema 2; technical settings and active manifest pointer
+  references/skills/            # distributed CLI and implemented-skill reference
   setup-draft.json              # resumable candidate, not operational knowledge
   knowledge/
     manifests/
@@ -166,3 +167,7 @@ Validation of the reconstructed 0.4.0 source: 31/31 automatic tests passed on Li
 The three 0.4.1 real interviews showed the same structural setup can produce different useful profiles; the user wants a living baseline rather than an exhaustive questionnaire. Compact mutation receipts expose changed IDs/keys and unresolved state; full reads/projections remain explicit. Optional nested technical preferences `profile_evolution` and `delegation` use the existing approval gate, with no schema migration. The `last_reviewed_at` ISO timestamp is operational state in settings, not a document preference; only initial approval or explicit review completion changes it. Missing timestamps in an old approved workspace become due when a reminder is enabled. Periods are elapsed UTC 24-hour days. Deduplication reuses identical managed assets by SHA-256 without deleting past copies or changing historical references. The CLI does not guarantee image meaning or detect subsequent byte edits.
 
 A semantic review is an explicit collaborative task using a generic host subagent with a skill-local prompt, or an accepted direct fallback; it never mutates the store. Parent verifies findings, collects corrections and obtains approval. Profile changes use the same immutable revision and candidate gates. No analytic thresholds apply to directly confirmed personal preferences. Future idea/draft/analytics consumers may raise meaningful changes according to the policy, but one-off topics/sources and performance hypotheses are not automatic identity changes. Do not merge unrelated pending proposals without consent. No generic dispatcher, persistent suggestion queue, autonomous background process or stand-up implementation yet.
+
+### 0.4.5 namespace
+
+Explicit `content-flow migrate` copies an existing schema 2 .content store to .content-flow with verified historical hashes and relocated structured paths. IDs, version numbers and timestamps remain unchanged; the original is retained byte-for-byte, apart from a temporary writer lock. The schema 1 refusal remains in force. See [testing](TESTING.md).

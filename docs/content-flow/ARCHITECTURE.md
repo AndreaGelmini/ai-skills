@@ -11,7 +11,7 @@ Keep existing independently installable repository skills intact. New suite unde
 ```
 workspace/
   .content-index.json
-  .content/
+  .content-flow/
     settings.json
     setup-draft.json
     knowledge/

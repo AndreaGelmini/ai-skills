@@ -1,4 +1,4 @@
-# Content Flow CLI — development 0.4.4
+# Content Flow CLI — development 0.4.5
 
 Node.js >=22.20. TypeScript, no runtime dependencies. Private package; no registry release. Schema 2 replaces the monolithic schema 1 settings. Use a new workspace for schema 1; old settings are rejected, never migrated or overwritten. Existing 0.4.x schema 2 workspaces remain compatible.
 
@@ -43,4 +43,8 @@ Setup/knowledge mutations return compact receipts (affected IDs/keys, unresolved
 
 ## 0.4.4: shared workspace references
 
-Canonical [CLI reference](../../skills/references/cli-reference.md) and [skill catalog](../../skills/references/skill-catalog.md) are copied into dist/references by the build and included in the package. CLI init creates missing copies in workspace skills/references. It never replaces existing files; explicit `content-flow references sync` refreshes just the two distributed files (including local edits) without changing profile, settings, ideas or installed skills. Core check remains read-only and does not require the references. No runtime network access. The former guide command is superseded by the local files; update CLI and Content Flow skills together. Generic interview-loop stays independent.
+Canonical [CLI reference](../../skills/references/cli-reference.md) and [skill catalog](../../skills/references/skill-catalog.md) are copied into dist/references by the build and included in the package. CLI init creates missing copies in workspace .content-flow/references/skills. It never replaces existing files; explicit `content-flow references sync` refreshes just the two distributed files (including local edits) without changing profile, settings, ideas or installed skills. Core check remains read-only and does not require the references. No runtime network access. The former guide command is superseded by the local files; update CLI and Content Flow skills together. Generic interview-loop stays independent.
+
+## 0.4.5 namespace relocation
+
+New workspace state is stored in .content-flow. For an existing schema 2 .content workspace, close other sessions and run `content-flow migrate` once. It copies into a temporary workspace, verifies old revision hashes, relocates structured paths and confirmation fingerprints, validates approved history, then publishes .content-flow while leaving .content unchanged as a backup. Refuses an existing destination and invalid schema 1. Literal old paths in prose are not rewritten; warnings identify their presence. References now live in .content-flow/references/skills. Do not use the old CLI to update the legacy backup. See [testing](../../docs/content-flow/TESTING.md).

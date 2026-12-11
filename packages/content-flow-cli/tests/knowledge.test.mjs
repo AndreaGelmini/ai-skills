@@ -10,9 +10,9 @@ const voice = { domain: 'profile', type: 'voice', title: 'Voice', summary: 'Dire
 async function fixture(t, schema = 2) {
   const root = await mkdtemp(join(tmpdir(), 'knowledge-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  await mkdir(join(root, '.content'));
-  await writeFile(join(root, '.content/settings.json'), JSON.stringify({ schema_version: schema, configuration: 'pending', active_manifest: null }));
-  return { root, store: new KnowledgeStore(root), settings: join(root, '.content/settings.json'), knowledge: join(root, '.content/knowledge') };
+  await mkdir(join(root, '.content-flow'));
+  await writeFile(join(root, '.content-flow/settings.json'), JSON.stringify({ schema_version: schema, configuration: 'pending', active_manifest: null }));
+  return { root, store: new KnowledgeStore(root), settings: join(root, '.content-flow/settings.json'), knowledge: join(root, '.content-flow/knowledge') };
 }
 async function seed(store) {
   const draft = await store.begin(); const id = await store.save(draft, sample); await store.save(draft, voice); const generation = await store.approve(draft); return { id, draft, generation };
@@ -69,7 +69,7 @@ test('invalid drafts, path traversal, and unknown types are rejected without sel
 test('schema 1 is rejected without creating or changing files', async t => {
   const { store, root, settings } = await fixture(t, 1); const before = await readFile(settings);
   await assert.rejects(store.begin(), /schema 2/); await assert.rejects(store.list(), /schema 2/);
-  assert.deepEqual(await readdir(join(root, '.content')), ['settings.json']); assert.deepEqual(await readFile(settings), before);
+  assert.deepEqual(await readdir(join(root, '.content-flow')), ['settings.json']); assert.deepEqual(await readFile(settings), before);
 });
 test('managed symlinks and existing writer locks are rejected', { skip: process.platform === 'win32' }, async t => {
   const { root, store, knowledge } = await fixture(t); await mkdir(join(root, 'outside')); await symlink(join(root, 'outside'), knowledge, 'dir');
@@ -98,7 +98,7 @@ test('manifest validation rejects duplicate IDs and paths outside managed revisi
 test('failure at selection replacement leaves unselected manifest unreachable', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, async t => {
   const { store, root, settings, knowledge } = await fixture(t); const { id } = await seed(store); const before = await readFile(settings);
   const d = await store.begin(); await store.save(d, { ...sample, id, body: 'New attempt' });
-  const parent = join(root, '.content'); await chmod(parent, 0o500);
+  const parent = join(root, '.content-flow'); await chmod(parent, 0o500);
   try { await assert.rejects(store.approve(d)); assert.deepEqual(await readFile(settings), before); }
   finally { await chmod(parent, 0o700); }
   assert.equal((await readdir(join(knowledge, 'manifests'))).length, 2);

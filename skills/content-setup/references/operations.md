@@ -19,6 +19,6 @@ Ask if the user wants generic delegation and optional execution profiles. Exampl
 
 Store under `technical.delegation`. Model and reasoning effort are separate; an omitted profile inherits the session model/settings. Unset delegation defaults to enabled with empty profiles and fallback ask. Disabled delegation means no spawning. Only use supported host parameters and verified model IDs; do not fake a reasoning setting through prompt wording. For unsupported or unavailable settings, ask whether to use the parent model, another explicitly chosen configuration, direct review or skip. Never silently escalate resources.
 
-Use workspace `skills/references/skill-catalog.md` for invocation, execution profiles, runtime verification and fallback. The parent owns review feedback and persistence.
+Use workspace `.content-flow/references/skills/skill-catalog.md` for invocation, execution profiles, runtime verification and fallback. The parent owns review feedback and persistence.
 
 Local tracking and manual publishing are standard. This increment stores preferences and review timing; it does not provision integrations, publish, run background jobs, implement learning promotion or install a model/provider.

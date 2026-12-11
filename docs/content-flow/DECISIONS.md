@@ -78,6 +78,12 @@ Implement stand-up and contextual evolution hooks progressively in existing cons
 | D46 | Supersedes D44 distribution: canonical shared CLI reference and implemented-skill catalog under skills/references; bundle at CLI build, copy missing files on init, explicitly refresh the two files in existing workspaces. No runtime downloads, guide command or duplicated per-skill instructions. |
 | D47 | Execution profiles must become actual supported native invocation parameters, not prompt wording; ask before omitting configured resources. Internal knowledge is not a public biography. Finish the current setup refinement after the targeted test and proceed with the remaining MVP skills; revisit nonblocking issues through real use. |
 
+## Namespace refinement (0.4.5)
+
+| Decision | Accepted direction |
+|---|---|
+| D48 | Workspace infrastructure lives under .content-flow; distributed skill references under .content-flow/references/skills, canonical sources remain skills/references in the repository. ideas stays visible. Explicit schema 2 relocation preserves the original .content, historical IDs, approved revisions, asset locators and draft confirmation validity. No schema 1 converter. |
+
 ## Latest implementation constraints
 
 Skill Builder conventions apply: concise English instructions, conversation-language outputs, meaningful routing descriptions, one job, aim well below 500 words. Keep private scripts/references/assets within skill; shared resources in the nearest common parent, without runtime duplication. TypeScript or Python scripts for deterministic operations. Existing repo skills remain independent. No new feature without explicit scope decision.

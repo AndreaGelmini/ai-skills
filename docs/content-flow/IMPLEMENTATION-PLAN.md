@@ -29,3 +29,5 @@ Implement shared contracts with tests before prompts that depend on them. Small 
 ## First deliverable
 
 T01 establishes runtime and installability. The rest is one complete MVP goal delivered in increments; don't substitute a text-only prototype for the agreed scope. Maintain decisions and test evidence as needed, avoid extra documents without clear responsibility. Stop on material ambiguity in contracts or a failed installation assumption and report alternatives. No merge to main without user review.
+
+0.4.5 completes the setup refinement with a namespaced store and explicit schema 2 relocation. Next domain increment: idea-interview; defer nonblocking setup refinements until real use reveals them.

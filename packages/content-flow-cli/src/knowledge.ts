@@ -27,7 +27,7 @@ type Draft = { id: string; base: string | null; documents: string[] };
 export type Proposal = { id?: string; domain: Domain; type: string; title: string; summary: string; status: Status; tags: string[]; body: string; assets?: string[] };
 export type Filter = { domain?: Domain; type?: string; status?: Status; tag?: string; query?: string; limit?: number };
 function validAssetPath(v: unknown): v is string {
-  return typeof v === 'string' && v.startsWith('.content/assets/') && v.split('/').length === 4 && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v.split('/')[2]) && v.split('/').slice(2).every(p => p !== '' && p !== '.' && p !== '..' && !/[\\\u0000-\u001f]/.test(p));
+  return typeof v === 'string' && v.startsWith('.content-flow/assets/') && v.split('/').length === 4 && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v.split('/')[2]) && v.split('/').slice(2).every(p => p !== '' && p !== '.' && p !== '..' && !/[\\\u0000-\u001f]/.test(p));
 }
 function validMeta(v: unknown): asserts v is Meta {
   expect(isObject(v), 'Invalid document metadata');
@@ -50,7 +50,7 @@ function decode(raw: string): Document {
   const meta: unknown = JSON.parse(raw.slice(4, end)); validMeta(meta);
   const body = raw.slice(end + 5); expect(text(body), 'Empty document'); return { meta, body };
 }
-const rootDir = '.content/knowledge';
+const rootDir = '.content-flow/knowledge';
 const revisionPath = (domain: Domain, doc: string, version: number) => `${rootDir}/${domain}/${doc}/v${version}.md`;
 const draftDir = (draft: string) => `${rootDir}/drafts/${draft}`;
 function validEntry(v: unknown): asserts v is Entry {
@@ -88,7 +88,7 @@ export class KnowledgeStore {
     } finally { await rm(temp, { recursive: true, force: true }); }
   }
   private async settings(): Promise<{ raw: string; value: Settings }> {
-    const raw = await this.read('.content/settings.json'); const v: unknown = JSON.parse(raw);
+    const raw = await this.read('.content-flow/settings.json'); const v: unknown = JSON.parse(raw);
     expect(isObject(v) && v.schema_version === 2, 'Expected schema 2 workspace; existing settings unchanged');
     expect(v.configuration === 'pending' || v.configuration === 'approved', 'Invalid configuration');
     if (v.active_manifest !== null) id(v.active_manifest);
@@ -131,21 +131,30 @@ export class KnowledgeStore {
     });
   }
   async readSettings() { return (await this.settings()).value; }
+  async verifyHistory() {
+    const {value}=await this.settings();
+    let manifests=0; const paths=new Set<string>();
+    for await(const m of this.history(value.active_manifest)){
+      manifests++;
+      for(const entry of m.entries){await this.revision(entry);paths.add(entry.path);}
+    }
+    return {manifests,revisions:paths.size};
+  }
   async recordReview(): Promise<string> {
     expect(this.held, 'Review completion requires writer transaction');
     const s=await this.settings(); expect(s.value.configuration==='approved','Approve setup first');
     const now=new Date().toISOString();
-    await this.write('.content/settings.json',json({...s.value,last_reviewed_at:now}));
+    await this.write('.content-flow/settings.json',json({...s.value,last_reviewed_at:now}));
     return now;
   }
   async readSetupState(): Promise<unknown> {
     await this.settings();
-    try { return JSON.parse(await this.read('.content/setup-draft.json')); }
+    try { return JSON.parse(await this.read('.content-flow/setup-draft.json')); }
     catch (e) { if (absent(e)) return null; throw e; }
   }
   async writeSetupState(state: unknown): Promise<void> {
     expect(this.held, 'Setup state requires writer transaction');
-    await this.write('.content/setup-draft.json', json(state));
+    await this.write('.content-flow/setup-draft.json', json(state));
   }
   private async draft(draftId: string): Promise<Draft> {
     id(draftId); const v: unknown = JSON.parse(await this.read(`${draftDir(draftId)}/draft.json`));
@@ -202,7 +211,7 @@ export class KnowledgeStore {
     }
     await this.write(`${rootDir}/manifests/${generation}.json`, json({ generation, parent: d.base, draft_id: draftId, entries: [...entries.values()].sort((a,b) => a.id.localeCompare(b.id)) }), true);
     expect((await this.settings()).raw === s.raw, 'Settings changed during approval');
-    await this.write('.content/settings.json', json({ ...s.value, ...updates, active_manifest: generation })); return generation;
+    await this.write('.content-flow/settings.json', json({ ...s.value, ...updates, active_manifest: generation })); return generation;
   }); }
   async readDocument(docId: string, version?: number): Promise<Document> { return (await this.readDocuments([docId], version))[0]; }
   async readDocuments(docIds: string[], version?: number): Promise<Document[]> {
@@ -247,4 +256,22 @@ export class KnowledgeStore {
     const result = { generation: value.active_manifest, documents, errors }; await this.write(`${rootDir}/index.json`, json(result)); return result;
   }); }
   async archive(draftId: string, docId: string): Promise<string> { const d = await this.readDocument(docId); return this.save(draftId, { ...d.meta, status: 'archived', body: d.body }); }
+}
+
+// Used only by explicit namespace migration. Preserve body bytes and valid
+// confirmation marks; only structured asset locators are rewritten.
+export function relocateLegacyDocument(raw:string) {
+  expect(raw.startsWith('---\n'),'Missing frontmatter');
+  const end=raw.indexOf('\n---\n',4);expect(end>=0,'Unterminated frontmatter');
+  const meta:unknown=JSON.parse(raw.slice(4,end));expect(isObject(meta),'Invalid document metadata');
+  const body=raw.slice(end+5);
+  const oldFingerprint=hash(JSON.stringify({meta,body}));
+  let updated=raw;
+  if(meta.assets!==undefined){
+    expect(Array.isArray(meta.assets)&&meta.assets.every(a=>typeof a==='string'&&a.startsWith('.content/assets/')),'Invalid legacy asset references');
+    meta.assets=(meta.assets as string[]).map(a=>'.content-flow/'+a.slice('.content/'.length));
+    updated='---\n'+json(meta)+'---\n'+body;
+  }
+  const doc=decode(updated);
+  return {raw:updated,oldFingerprint,newFingerprint:hash(JSON.stringify(doc)),meta:doc.meta,legacyText:body.includes('.content/')};
 }
