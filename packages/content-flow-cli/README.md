@@ -1,4 +1,4 @@
-# Content Flow CLI — development 0.4.3
+# Content Flow CLI — development 0.4.4
 
 Node.js >=22.20. TypeScript, no runtime dependencies. Private package; no registry release. Schema 2 replaces the monolithic schema 1 settings. Use a new workspace for schema 1; old settings are rejected, never migrated or overwritten. Existing 0.4.x schema 2 workspaces remain compatible.
 
@@ -41,6 +41,6 @@ content-flow review complete # only after explicit completed editorial review
 
 Setup/knowledge mutations return compact receipts (affected IDs/keys, unresolved fields and errors) by default; `--full` restores metadata. `--details` remains available for review. Read projections preserve status/errors and distinguish unknown paths from empty values. Optional execution profiles, evolution mode and review reminders use the same candidate approval mechanism; old approved preferences are not automatically changed. No model calls are performed by the CLI. Skill resolution is limited to known project/user directories, checks aliases and conflicts, and cannot grant host permission. Review timing uses UTC elapsed days and is independent of profile updates. See the [CLI contract](../../skills/content-setup/references/cli.md) and [operations reference](../../skills/content-setup/references/operations.md).
 
-## 0.4.3: shared agent guide
+## 0.4.4: shared workspace references
 
-`content-flow guide` prints the bundled [shared CLI reference](references/cli.md) without a workspace. Content Flow domain skills load it before workspace operations. No shell output filters or hardcoded revision reads. The focused review now requires actual generic delegation when explicitly requested, enabled and supported; direct review is a user-approved fallback. Existing schema 2 profiles remain compatible.
+Canonical [CLI reference](../../skills/references/cli-reference.md) and [skill catalog](../../skills/references/skill-catalog.md) are copied into dist/references by the build and included in the package. CLI init creates missing copies in workspace skills/references. It never replaces existing files; explicit `content-flow references sync` refreshes just the two distributed files (including local edits) without changing profile, settings, ideas or installed skills. Core check remains read-only and does not require the references. No runtime network access. The former guide command is superseded by the local files; update CLI and Content Flow skills together. Generic interview-loop stays independent.

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
 import { readFile } from 'node:fs/promises';
-import { check,init } from './workspace.js';
+import { check } from './workspace.js';
+import { initializeWorkspace, syncReferences } from './references.js';
 import { setup, review } from './setup.js';
 import { compactSetup, selectors, selectOutput } from './output.js';
 import { resolveSkill } from './skill-resolve.js';
@@ -10,8 +11,8 @@ import { asset } from './assets.js';
 async function stdinJson(): Promise<unknown> { let text = ''; for await (const chunk of process.stdin) text += chunk; return JSON.parse(text); }
 const help = `Usage: content-flow [--workspace PATH] <command>
   --version | --help
-  guide  (shared agent reference, no workspace required)
   check | init
+  references sync  (refresh local shared Markdown references)
   setup read [--details] | save (JSON stdin) | approve | discard
   knowledge list [--domain DOMAIN] [--type TYPE] [--tag TAG] [--status STATUS] [--limit N]
   knowledge search --query TEXT [same filters]
@@ -27,13 +28,13 @@ try {
   const {values:v,positionals:p} = parseArgs({options:{workspace:{type:'string'},help:{type:'boolean',short:'h'},version:{type:'boolean'},details:{type:'boolean'},full:{type:'boolean'},select:{type:'string'},domain:{type:'string'},type:{type:'string'},tag:{type:'string'},status:{type:'string'},query:{type:'string'},limit:{type:'string'},'version-number':{type:'string'}},allowPositionals:true});
   if (v.help) console.log(help);
   else if (v.version) console.log(JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version);
-  else if (p.length===1 && p[0]==='guide') console.log((await readFile(new URL('../references/cli.md',import.meta.url),'utf8')).trimEnd());
   else {
     expect(v.workspace !== '', 'Workspace path cannot be empty'); const root = v.workspace ?? process.cwd();
     const [cmd,action,...args] = p; const store = new KnowledgeStore(root); let result:unknown;
     const readOnly=cmd==='check'||cmd==='setup'&&action==='read'||cmd==='knowledge'&&['list','search','read'].includes(action)||cmd==='asset'&&action==='list'||cmd==='skill'&&action==='resolve'||cmd==='review'&&action==='status';
     const paths=v.select===undefined?undefined:selectors(v.select);expect(!paths||readOnly,'--select is supported on read-only commands');
-    if ((cmd==='check'||cmd==='init') && p.length===1) result = await (cmd==='check'?check:init)(root);
+    if ((cmd==='check'||cmd==='init') && p.length===1) result = await (cmd==='check'?check:initializeWorkspace)(root);
+    else if(cmd==='references'&&action==='sync'&&!args.length)result=await syncReferences(root);
     else if (cmd==='setup' && p.length===2 && ['read','save','approve','discard'].includes(action)) result = await setup(root,action,action==='save'?await stdinJson():undefined,v.details);
     else if (cmd==='knowledge') {
       if (action==='list'||action==='search') { expect(args.length===0,'Unexpected arguments'); const filter:Filter = {domain:v.domain as Filter['domain'],type:v.type,status:v.status as Filter['status'],tag:v.tag,limit:integer(v.limit)}; expect(action!=='search'||!!v.query,'Search requires --query'); const r = action==='search'?await store.search(v.query!,filter):await store.list(filter); result={status:r.errors.length?'error':'ok',...r}; }

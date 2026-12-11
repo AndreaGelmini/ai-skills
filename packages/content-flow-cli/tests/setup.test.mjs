@@ -33,7 +33,7 @@ test('archive requires confirmation and cannot remove required singleton or last
 test('invalid technical fields and provenance are rejected',async t=>{const r=await fixture(t);for(const p of [{technical:{memory_enabled:'true'}},{technical:{memory_support_threshold:0}},{technical:{credentials:'secret'}},{fields:{identity:'declined'}},{documents:[{...doc('voice'),provenance:'guessed'}]}])await assert.rejects(setup(r,'save',p));assert.equal((await setup(r,'read')).draft,null);});
 test('assets reuse byte-identical managed copies, inbox can be discovered without vision',async t=>{const r=await fixture(t);const folder=await asset(r,'folder');const p=join(r,folder.path,'avatar.png');const bytes=Buffer.from([1,2,3,4]);await writeFile(p,bytes);const a=await asset(r,'import',p),b=await asset(r,'import',p);assert.equal(a.path,b.path);assert.equal(b.deduplicated,true);assert.equal(a.sha256,b.sha256);assert.deepEqual(await readFile(join(r,a.path)),bytes);assert.deepEqual(await readFile(p),bytes);const list=await asset(r,'list');assert.equal(list.files.length,2);assert.equal(list.files.filter(x=>x.imported).length,1);await setup(r,'save',{...complete(),documents:[...complete().documents,doc('visual-identity','Avatar brief',{assets:[a.path]})]});await setup(r,'approve');assert.equal((await new KnowledgeStore(r).list({type:'visual-identity'})).documents[0].assets[0],a.path);});
 test('missing referenced asset prevents approval; symlink asset directory refused', {skip:process.platform==='win32'},async t=>{const r=await fixture(t);await asset(r,'folder');const p=join(r,'avatar.png');await writeFile(p,'image');const a=await asset(r,'import',p);await rm(join(r,a.path));await setup(r,'save',{...complete(),documents:[...complete().documents,doc('visual-identity','Avatar',{assets:[a.path]})]});await assert.rejects(setup(r,'approve'));assert.equal((await setup(r,'read')).configuration,'pending');await rm(join(r,'.content/assets'),{recursive:true});await symlink(r,join(r,'.content/assets'),'dir');await assert.rejects(asset(r,'folder'),/Invalid asset directory/);});
-test('public CLI version, setup, list/search/read, save/archive/approve',async t=>{const r=await fixture(t,false);assert.equal(run(r,['--version']).stdout.trim(),'0.4.3');assert.equal(run(r,['check']).status,1);val(run(r,['init']));val(run(r,['setup','save'],complete()));assert.equal(val(run(r,['knowledge','list'])).total,0);val(run(r,['setup','approve']));assert.equal(val(run(r,['knowledge','search','--query','VOICE','--domain','profile'])).total,1);assert.equal(val(run(r,['knowledge','read','voice','identity'])).documents.length,2);const staged=val(run(r,['knowledge','save'],doc('rubric','test content')));const id=staged.changed.documents[0].id;val(run(r,['knowledge','approve']));val(run(r,['knowledge','archive',id]));assert.equal(run(r,['knowledge','approve']).status,2);val(run(r,['setup','save'],{confirm:[id]}));val(run(r,['knowledge','approve']));assert.equal(val(run(r,['knowledge','read',id,'--version-number','1'])).documents[0].meta.version,1);assert.equal(val(run(r,['knowledge','list','--type','rubric'])).total,0);val(run(r,['knowledge','reindex']));});
+test('public CLI version, setup, list/search/read, save/archive/approve',async t=>{const r=await fixture(t,false);assert.equal(run(r,['--version']).stdout.trim(),'0.4.4');assert.equal(run(r,['check']).status,1);val(run(r,['init']));val(run(r,['setup','save'],complete()));assert.equal(val(run(r,['knowledge','list'])).total,0);val(run(r,['setup','approve']));assert.equal(val(run(r,['knowledge','search','--query','VOICE','--domain','profile'])).total,1);assert.equal(val(run(r,['knowledge','read','voice','identity'])).documents.length,2);const staged=val(run(r,['knowledge','save'],doc('rubric','test content')));const id=staged.changed.documents[0].id;val(run(r,['knowledge','approve']));val(run(r,['knowledge','archive',id]));assert.equal(run(r,['knowledge','approve']).status,2);val(run(r,['setup','save'],{confirm:[id]}));val(run(r,['knowledge','approve']));assert.equal(val(run(r,['knowledge','read',id,'--version-number','1'])).documents[0].meta.version,1);assert.equal(val(run(r,['knowledge','list','--type','rubric'])).total,0);val(run(r,['knowledge','reindex']));});
 
 test('communication inspirations are optional; unknown, deferred and declined stay distinct',async t=>{
   const r=await fixture(t);let s=await setup(r,'read');
@@ -107,15 +107,23 @@ test('different bytes or same name are not mistaken for duplicate assets',async 
   assert.equal((await readFile(join(r,a.path),'utf8')),'first');
 });
 
-test('shared CLI guide is available without workspace initialization',async t=>{
-  const r=await fixture(t,false);const g=run(r,['guide']);
-  assert.equal(g.status,0,g.stdout+g.stderr);
-  assert.match(g.stdout,/shared agent reference/);
-  assert.match(g.stdout,/Do not pipe Content Flow output through shell filters/);
-  assert.match(g.stdout,/setup read --select/);
-  assert.match(g.stdout,/knowledge read identity scope/);
-  assert.equal(g.stdout.trimEnd(),(await readFile(new URL('../references/cli.md',import.meta.url),'utf8')).trimEnd());
-  assert.match(run(r,['--help']).stdout,/guide/);
-  assert.equal(run(r,['guide','unexpected']).status,2);
-  assert.deepEqual(await readdir(r),[]);
+test('CLI init and explicit reference sync preserve an approved workspace',async t=>{
+  const r=await fixture(t);await seed(r);
+  const settings=await readFile(join(r,'.content/settings.json'));
+  const referenceDir=join(r,'skills/references');
+  const names=['cli-reference.md','skill-catalog.md'];
+  const first=val(run(r,['init']));
+  assert.ok(first.created.includes('skills/references/cli-reference.md'));
+  for(const name of names)assert.deepEqual(await readFile(join(referenceDir,name)),await readFile(new URL('../dist/references/'+name,import.meta.url)));
+  await writeFile(join(referenceDir,'cli-reference.md'),'local edit');
+  await writeFile(join(referenceDir,'custom.md'),'keep');
+  const again=val(run(r,['init']));assert.deepEqual(again.created,[]);assert.ok(again.warnings.some(w=>w.path==='skills/references/cli-reference.md'));
+  assert.equal(await readFile(join(referenceDir,'cli-reference.md'),'utf8'),'local edit');
+  const sync=val(run(r,['references','sync']));assert.deepEqual(sync.updated,['skills/references/cli-reference.md']);
+  assert.deepEqual(sync.unchanged,['skills/references/skill-catalog.md']);
+  assert.equal(await readFile(join(referenceDir,'custom.md'),'utf8'),'keep');
+  assert.deepEqual(await readFile(join(r,'.content/settings.json')),settings);
+  assert.equal((await new KnowledgeStore(r).readDocument('voice')).body.trim(),'voice body');
+  assert.deepEqual(val(run(r,['references','sync'])).updated,[]);
+  assert.match(run(r,['--help']).stdout,/references sync/);
 });

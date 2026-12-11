@@ -1,6 +1,6 @@
-# Setup contract 0.4.3+ (compatible 0.4.x)
+# Setup contract 0.4.4+ (compatible 0.4.x)
 
-Load `content-flow guide` for the shared CLI reference: selective reads, direct output, exit codes, IDs, compact receipts and managed-file boundaries. This file describes the setup-specific patch and approval contract.
+Consult workspace `skills/references/cli-reference.md` for shared command usage. This file describes the setup-specific patch and approval contract.
 
 - `content-flow setup read`: candidate and active metadata, technical choices, required/optional states, missing and unconfirmed IDs. `--details` includes changed candidate bodies. `active_technical` always describes the approved selection; `technical` is the candidate when present.
 - `content-flow knowledge read ID [ID ...]`: approved bodies, only the requested documents. `knowledge list --type platform` discovers IDs; `knowledge search --query TEXT` returns metadata. Historical read: `knowledge read ID --version-number 1`.

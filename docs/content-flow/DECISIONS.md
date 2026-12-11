@@ -71,6 +71,13 @@ Implement stand-up and contextual evolution hooks progressively in existing cons
 | D44 | One canonical shared CLI guide bundled in the CLI and exposed by `content-flow guide`; all current/future Content Flow domain skills load it before workspace operations. Use native projections and ID reads, no shell output filters or hardcoded revision paths. |
 | D45 | An explicit review request is the trigger for actual generic delegation when enabled/supported. Parent-only review is an explicitly accepted fallback, not a convenience choice. |
 
+## Post 0.4.3 delegated review trial
+
+| Decision | Accepted direction |
+|---|---|
+| D46 | Supersedes D44 distribution: canonical shared CLI reference and implemented-skill catalog under skills/references; bundle at CLI build, copy missing files on init, explicitly refresh the two files in existing workspaces. No runtime downloads, guide command or duplicated per-skill instructions. |
+| D47 | Execution profiles must become actual supported native invocation parameters, not prompt wording; ask before omitting configured resources. Internal knowledge is not a public biography. Finish the current setup refinement after the targeted test and proceed with the remaining MVP skills; revisit nonblocking issues through real use. |
+
 ## Latest implementation constraints
 
 Skill Builder conventions apply: concise English instructions, conversation-language outputs, meaningful routing descriptions, one job, aim well below 500 words. Keep private scripts/references/assets within skill; shared resources in the nearest common parent, without runtime duplication. TypeScript or Python scripts for deterministic operations. Existing repo skills remain independent. No new feature without explicit scope decision.

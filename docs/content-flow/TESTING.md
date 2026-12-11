@@ -10,7 +10,7 @@ cd packages/content-flow-cli
 npm install
 npm test
 npm link
-content-flow --version  # 0.4.3
+content-flow --version  # 0.4.4
 ```
 
 If npm link fails due to an unwritable global prefix, use a user-owned prefix or a PATH wrapper for the verified local `dist/cli.js`; never install an unverified registry package. Build and install from the same checkout.
@@ -93,3 +93,17 @@ Start a fresh session using native explicit skill selection where supported. Rep
 ### 0.4.3 validation scope
 
 The exact changed CLI entry point, guide, package.json and tsconfig were reconstructed and matched their Git blob hashes. TypeScript 5.8.3 compiled the entry point with throwing test doubles for the unchanged workspace modules. Offline local pack/install verified that the guide ships in the package, prints the exact reference without initializing a workspace, advertises itself in help, reports 0.4.3 and rejects an unexpected positional argument. This is an isolated command/packaging smoke test, not a full package build or full integration-suite run. Node 22.16.0 was available; declared Node >=22.20 remains to be tested on a normal checkout. The full suite now contains an additional guide regression (43 cases expected); direct checkout was unavailable due to network/DNS restrictions. The repository metadata and link validator sources passed for both skills against the exact virtual skill tree (8 links across 7 Markdown files), with filesystem/path simulated. Actual native agent activation and delegation are still acceptance checks, not guaranteed by prompt validation.
+
+## 0.4.4 final focused setup acceptance
+
+Build/link CLI, reinstall content-setup and keep the existing schema 2 test workspace. Run `content-flow references sync` from that workspace and read the two local files in skills/references. Fresh CLI init creates missing references; repeat init must not replace existing files. Sync replaces only the two distributed references and preserves approved settings, revisions, other files and installed skills. No guide command or network request is needed. The 0.4.3 section above is historical.
+
+Repeat the identity-review request with explicit native skill activation or permitted manual fallback. Check actual native subagent arguments: for the previously tested OpenCode version and balanced profile, the model argument should be openai/gpt-6.2-sol#low if supported. If it cannot be passed, the agent must ask before spawning or doing a parent-only review. Inspect child metadata when available. Ensure the review treats internal usefulness and public disclosure separately. This targeted test is sufficient to move on to idea-interview; record nonblocking issues for future iteration instead of repeating full interviews.
+
+### 0.4.4 implementation validation
+
+- Nine reconstructed source/build/test/reference inputs, including the changed CLI entry point and new reference module, matched the exact Git blob hashes.
+- TypeScript 5.8.3 compiled the reference/workspace modules and build copied the canonical Markdown byte-for-byte. All five new reference tests passed on Linux as a non-root user (no failures/skips), including fresh init, idempotency, explicit refresh, legacy schema rejection, conflicting paths and symlink protection.
+- The changed CLI entry point was also compiled with throwing test doubles for unrelated, unchanged modules. An isolated offline pack/install smoke test verified version 0.4.4, init, references sync, missing workspace behavior, help, removal of guide, and preservation of settings, ideas and unrelated reference files. This is not a full package integration test.
+- Repository skill metadata/link validator sources passed against the exact virtual skill/reference tree and relevant README/catalog (two skills, 15 local Markdown links in 11 files); filesystem/path were simulated.
+- Full checkout was unavailable due to DNS/network restrictions. The full suite now has 48 cases, including the updated setup integration test; run npm test on the normal checkout. Available Node 22.16.0 and local Node types 25.1.0 differ from declared Node >=22.20 and @types/node 22. Native host execution and effective subagent model/effort are acceptance checks, not guarantees from prompt validation.
