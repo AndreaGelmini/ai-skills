@@ -26,6 +26,7 @@ workspace/
     memory/
       evidence.jsonl
   ideas/
+    README.md                 # generated idea map
     idea-1001/
       metadata.json
       idea-brief.md
@@ -54,7 +55,7 @@ Editorial Markdown with YAML frontmatter: schema_version, id, type, idea_id, opt
 
 Logical entities: idea -> item -> variant -> artifact versions; variant -> publication receipts -> metric snapshots. Dependencies directed acyclic; exact version references; script detects stale transitive descendants when current input changes. Not every draft needs a spine. Explicit generation/approval creates snapshot; incidental edits need not. Merge new draft records both parent versions. An approved published snapshot remains historical truth.
 
-States proposed: idea raw/interviewing/brief-ready/active/completed/archived; variant draft/pending-approval/approved/ready/sent/scheduled/needs-verification/published/failed. Stale is orthogonal flag, not destructive state. Do not equate one published variant with completed idea. User can close/reopen idea deliberately. Export manifest enumerates exact approved versions, destinations, file paths, hashes and scheduling suggestions. Posting.md is human projection, not competing machine authority.
+States proposed: idea raw/progress/done/archived/deleted; variant draft/pending-approval/approved/ready/sent/scheduled/needs-verification/published/failed. Stale is orthogonal flag, not destructive state. Do not equate one published variant with completed idea. User can close/reopen idea deliberately. Export manifest enumerates exact approved versions, destinations, file paths, hashes and scheduling suggestions. Posting.md is human projection, not competing machine authority.
 
 ## Shared runtime operations
 
@@ -77,3 +78,7 @@ Memory: immutable evidence IDs linked to publication/item, platform, rubric, rel
 ## Safety and operability
 
 Local files authoritative; index repairable. Restrict file paths, validate inputs and outputs, preserve unknown outcomes, don't log secrets, don't transmit private source material without permission. Use explicit approval for publication, paid rendering and external sharing. Test failure recovery and no-tool environment. Keep contracts small, document only behavior that prevents real errors.
+
+## Idea store 0.4.6
+
+The [idea store contract](IDEA-STORE.md) supersedes illustrative idea lifecycle, paths and revision details above. Brief approval and lifecycle are independent. Shared infrastructure is optional for autonomous skills; see [authoring conventions](SKILL-CONVENTIONS.md).

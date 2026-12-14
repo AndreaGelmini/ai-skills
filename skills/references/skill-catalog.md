@@ -11,7 +11,8 @@ This catalog lists implemented capabilities, not proof of installation. Use a sk
 ## Implemented skills
 
 - **content-setup** (ID: `content-setup`): configure or update approved editorial profile, strategy and operational preferences; review existing knowledge. Use on explicit user request for setup or a focused update/review. Do not use for individual content ideas or routine context retrieval; use the CLI to read approved documents instead. If unavailable, report the blocker; do not emulate setup persistence.
-- **interview-loop** (ID: `interview-loop`): general-purpose adaptive decision-tree interview. Use when user decisions need collaborative clarification; callers define domain and persistence. Do not use for direct answers or execution. If unavailable, notify once and continue a minimal interview: extract known information, ask one relevant unresolved question at a time, confirm interpretations. It has no Content Flow dependency.
+- **idea-interview** (ID: `idea-interview`): capture and develop an idea into a brief, with or without CLI; uses adaptive node-by-node interviews, explicit completion choices and approval. Do not use for final content drafting or publishing. A missing optional interview skill does not reduce required depth.
+- **interview-loop** (ID: `interview-loop`): general-purpose adaptive decision-tree interview. Use when user decisions need collaborative clarification; callers define domain and persistence. Do not use for direct answers or execution. If unavailable, notify once and continue with the caller's domain-appropriate interview: extract known information, track applicable nodes and prerequisites, ask one relevant unresolved question at a time, confirm interpretations. It has no Content Flow dependency.
 
 ## Generic subagents and execution profiles
 

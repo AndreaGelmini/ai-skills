@@ -21,3 +21,14 @@ Acceptance experiment: use the same 5–10 known sources and compare local agent
 ## Deferred from 0.4.2
 
 Generic value/empty predicates beyond read projections and existing filters; arbitrary host skill search paths beyond the known resolver paths; actual stand-up and contextual evolution prompts in their future consumer skills. Evaluate only with real usage. No additional orchestration or named-agent configuration.
+
+## Deferred after idea-interview core
+
+- [ ] Evaluate semantic/hybrid retrieval and lightweight local embeddings with measured resource/quality tradeoffs; no automatic downloads.
+- [ ] Evaluate embedded vector indexing/database only if measured need; derived maps remain rebuildable.
+- [ ] Graph projection of relations if useful; no required graph backend.
+- [ ] Specialist skill compositions driven by actual research/editorial use cases.
+- [ ] Cross-workflow idea capture and opt-in retrospective suggestions in stand-up.
+- [ ] Issue/PR-based collaborative storage only if a real collaborative need appears.
+
+These are not T04 acceptance gates.

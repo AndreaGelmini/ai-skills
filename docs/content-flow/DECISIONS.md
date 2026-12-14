@@ -91,3 +91,10 @@ Skill Builder conventions apply: concise English instructions, conversation-lang
 ## Superseded proposals
 
 No mandatory eight-platform pack, compulsory spine for generic drafts, automatic social publishing, browser login storage, automatic analytics collection, third-party tracker, mandatory visual identity, graph database, or sophisticated rendering engine in the MVP. Do not confuse the agreed full MVP with implementing every future integration.
+
+## 0.4.6 — idea-interview development
+
+- Stable idea IDs, raw/progress/done/archived/deleted; logical reversible deletion; lifecycle independent of approval. Files authoritative, JSON index and README rebuildable projections.
+- Independent core skill, full-depth fallback if interview-loop unavailable. Explicit capture-only creates RAW. Node-by-node adaptive interview; direct/early brief offers propose-fill or leave gaps unless choice known. Proposals are not confirmations; no automatic approval.
+- ICI/IMI trial rubric guides decisions, not gates. Deterministic local arithmetic; semantic ratings by agent. Managed candidates and approved snapshots retained. Relations separate from actual revision dependencies.
+- See [idea store](IDEA-STORE.md), [authoring conventions](SKILL-CONVENTIONS.md) and [agent trials](IDEA-INTERVIEW-TESTS.md). Real-agent acceptance pending.

@@ -1,4 +1,4 @@
-# Content Flow CLI — development 0.4.5
+# Content Flow CLI — development 0.4.6
 
 Node.js >=22.20. TypeScript, no runtime dependencies. Private package; no registry release. Schema 2 replaces the monolithic schema 1 settings. Use a new workspace for schema 1; old settings are rejected, never migrated or overwritten. Existing 0.4.x schema 2 workspaces remain compatible.
 
@@ -48,3 +48,7 @@ Canonical [CLI reference](../../skills/references/cli-reference.md) and [skill c
 ## 0.4.5 namespace relocation
 
 New workspace state is stored in .content-flow. For an existing schema 2 .content workspace, close other sessions and run `content-flow migrate` once. It copies into a temporary workspace, verifies old revision hashes, relocates structured paths and confirmation fingerprints, validates approved history, then publishes .content-flow while leaving .content unchanged as a backup. Refuses an existing destination and invalid schema 1. Literal old paths in prose are not rewritten; warnings identify their presence. References now live in .content-flow/references/skills. Do not use the old CLI to update the legacy backup. See [testing](../../docs/content-flow/TESTING.md).
+
+## 0.4.6 — idea store
+
+Create a fresh workspace with `content-flow init`. Capture a RAW idea with `printf '%s\n' '{"origin":"A new idea","title":"A new idea"}' | content-flow idea create`. Use `idea list`, `idea search --query TEXT`, `idea read ID`, `idea save ID`, `idea approve ID`, `idea restore ID`, lifecycle commands and `idea reindex`. Writes require the current token except create and reindex. See the [CLI contract](../../skills/references/cli-reference.md#ideas-046) and [idea store](../../docs/content-flow/IDEA-STORE.md). No runtime dependencies added. Run `npm test` before agent trials.
