@@ -83,3 +83,15 @@ test('selected reads are compact and malformed flags fail',async t=>{
   const selected=call(r,['idea','read','1','--select','metadata.id,metadata.token']);assert.equal(selected['metadata.id'],'idea-0001');assert.equal(selected['metadata.token'],a.token);assert.equal(selected.brief,undefined);
   assert.equal(call(r,['idea','list','--limit','0'],undefined,2).status,'error');assert.equal(call(r,['idea','list','--offset','-1'],undefined,2).status,'error');assert.equal(call(r,['idea','approve','1'],undefined,2).status,'error');
 });
+
+test('approved knowledge dependencies use the actual KnowledgeStore and preserve historical brief approval',async t=>{
+  const r=await fixture(t);const {KnowledgeStore}=await import('../dist/knowledge.js');const k=new KnowledgeStore(r);
+  const proposal={domain:'profile',type:'voice',title:'Voice',summary:'Synthetic fixture',status:'active',tags:[],body:'# Voice v1'};
+  let draft=await k.begin();const id=await k.save(draft,proposal);await k.approve(draft);const v=(await k.readDocument(id)).meta.version;
+  let a=create(r,'With knowledge');a=approve(r,save(r,a,{brief:'# Brief',dependencies:[{kind:'knowledge',id,version:v}]}));const approved=a.idea.approved_version;
+  assert.equal(read(r,a.idea.id).needs_review,false);
+  draft=await k.begin();await k.save(draft,{...proposal,id,body:'# Voice v2'});await k.approve(draft);
+  const changed=read(r,a.idea.id);assert.equal(changed.needs_review,true);assert.equal(changed.approved_needs_review,true);assert.equal(changed.metadata.approved_version,approved);
+  assert.equal(call(r,['idea','read',a.idea.id,'--version-number',String(approved)]).brief,'# Brief');
+  assert.equal((await k.readDocument(id,v)).body,'# Voice v1\n');
+});
