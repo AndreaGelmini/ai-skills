@@ -1,11 +1,11 @@
 import { test } from 'node:test';
+import { tempWorkspace } from './test-utils.mjs';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, readFile, readdir, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { initializeWorkspace, syncReferences } from '../dist/references.js';
 import { init,check } from '../dist/workspace.js';
-async function fixture(t){const root=await mkdtemp(join(tmpdir(),'cf044-'));t.after(()=>rm(root,{recursive:true,force:true}));return root;}
+const fixture=t=>tempWorkspace(t,'cf-references-');
 const names=['cli-reference.md','skill-catalog.md'];
 test('fresh initialization copies both bundled canonical references; check is read-only',async t=>{
   const r=await fixture(t);

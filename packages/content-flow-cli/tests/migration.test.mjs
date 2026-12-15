@@ -1,11 +1,9 @@
 import { test } from 'node:test';
+import { tempWorkspace, runCli } from './test-utils.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, writeFile, readFile, readdir, lstat, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, readFile, readdir, lstat, rm, symlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { migrate } from '../dist/migration.js';
 import { check } from '../dist/workspace.js';
 import { initializeWorkspace } from '../dist/references.js';
@@ -13,7 +11,6 @@ import { KnowledgeStore } from '../dist/knowledge.js';
 import { setup } from '../dist/setup.js';
 import { asset } from '../dist/assets.js';
 
-const cli=fileURLToPath(new URL('../dist/cli.js',import.meta.url));
 const sha=raw=>createHash('sha256').update(raw).digest('hex');
 const json=v=>JSON.stringify(v,null,2)+'\n';
 const now='2026-12-01T10:00:00.000Z';
@@ -25,7 +22,7 @@ const doc=(id,type=id,version=1,body=id+' body\n',assets)=>({
 });
 async function put(root,path,data){const p=join(root,path);await mkdir(dirname(p),{recursive:true});await writeFile(p,data);}
 async function fixture(t){
-  const root=await mkdtemp(join(tmpdir(),'cf045-'));t.after(()=>rm(root,{recursive:true,force:true}));
+  const root=await tempWorkspace(t,'cf-migration-');
   await put(root,'ideas/existing.md','idea');
   await put(root,oldAsset,Buffer.from([1,2,3,4]));
   await put(root,'skills/references/cli-reference.md','legacy reference');
@@ -55,7 +52,7 @@ async function snapshot(root){
 test('legacy migration preserves history, assets, preferences, draft and original bytes',async t=>{
  const r=await fixture(t),before=await snapshot(join(r,'.content'));
  assert.equal((await check(r)).status,'error');assert.equal((await initializeWorkspace(r)).status,'error');
- const run=spawnSync(process.execPath,[cli,'migrate'],{cwd:r,encoding:'utf8'});assert.equal(run.status,0,run.stdout+run.stderr);
+ const run=runCli(r,['migrate']);assert.equal(run.status,0,run.stdout+run.stderr);
  const result=JSON.parse(run.stdout);assert.equal(result.status,'ok');assert.equal(result.manifests,2);assert.equal(result.revisions,8);assert.deepEqual(result.unconfirmed,['identity']);
  assert.deepEqual(await snapshot(join(r,'.content')),before);
  assert.equal((await check(r)).status,'ok');const store=new KnowledgeStore(r);
@@ -98,7 +95,7 @@ test('migration rejects symlinked legacy entries and missing approved assets', {
  await symlink(join(r,'ideas/existing.md'),join(r,oldAsset));assert.equal((await migrate(r)).status,'error');assert.ok((await lstat(join(r,oldAsset))).isSymbolicLink());
 });
 test('pending schema 2 workspace can be relocated without approving it',async t=>{
- const r=await mkdtemp(join(tmpdir(),'cf045-pending-'));t.after(()=>rm(r,{recursive:true,force:true}));
+ const r=await tempWorkspace(t,'cf-migration-pending-');
  await mkdir(join(r,'ideas'));await put(r,'.content/settings.json',json({schema_version:2,configuration:'pending',active_manifest:null,publishing_mode:'manual'}));
  const result=await migrate(r);assert.equal(result.status,'ok');assert.equal(result.configuration,'pending');assert.equal(result.manifests,0);
  assert.equal((await setup(r,'read')).configuration,'pending');assert.equal((await check(r)).status,'ok');

@@ -1,15 +1,14 @@
 import { test } from 'node:test';
+import { tempWorkspace } from './test-utils.mjs';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, symlink, chmod } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, readFile, readdir, rm, symlink, chmod } from 'node:fs/promises';
 import { join } from 'node:path';
 import { KnowledgeStore } from '../dist/knowledge.js';
 
 const sample = { domain: 'strategy', type: 'rubric', title: 'Experiments', summary: 'Practical projects', status: 'experimental', tags: ['tech'], body: '# Projects\n\nTry a new protocol.' };
 const voice = { domain: 'profile', type: 'voice', title: 'Voice', summary: 'Direct writing', status: 'active', tags: [], body: 'Use plain language.' };
 async function fixture(t, schema = 2) {
-  const root = await mkdtemp(join(tmpdir(), 'knowledge-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
+  const root = await tempWorkspace(t, 'cf-knowledge-');
   await mkdir(join(root, '.content-flow'));
   await writeFile(join(root, '.content-flow/settings.json'), JSON.stringify({ schema_version: schema, configuration: 'pending', active_manifest: null }));
   return { root, store: new KnowledgeStore(root), settings: join(root, '.content-flow/settings.json'), knowledge: join(root, '.content-flow/knowledge') };

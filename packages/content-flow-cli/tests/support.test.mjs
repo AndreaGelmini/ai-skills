@@ -1,12 +1,12 @@
 import { test } from 'node:test';
+import { tempWorkspace, runCli } from './test-utils.mjs';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, readFile, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { resolveSkill } from '../dist/skill-resolve.js';
 import { selectors,selectOutput,compactSetup } from '../dist/output.js';
 import { reviewStatus,validateDelegation,validateEvolution } from '../dist/preferences.js';
-async function fixture(t){const root=await mkdtemp(join(tmpdir(),'cf042-'));t.after(()=>rm(root,{recursive:true,force:true}));return root;}
+const fixture=t=>tempWorkspace(t,'cf-support-');
 async function skill(root,location,name='interview-loop'){const dir=join(root,location,name);await mkdir(dir,{recursive:true});await writeFile(join(dir,'SKILL.md'),'---\nname: '+name+'\n---\nBody');return dir;}
 test('skill resolver handles missing, local precedence, aliases and ambiguity',async t=>{
  const root=await fixture(t),home=await fixture(t);
@@ -45,4 +45,13 @@ test('execution profile validation is provider neutral and rejects unknown keys'
  validateEvolution({mode:'manual',review_interval_days:null});
  assert.throws(()=>validateDelegation({enabled:true,profiles:{unknown:{model:'foo'}},fallback:'ask'}));
  assert.throws(()=>validateEvolution({mode:'mixed',review_interval_days:-1}));
+});
+
+// Compare the public command with package metadata, not a release-specific literal.
+test('public CLI reports the package version', async t=>{
+  const root=await fixture(t);
+  const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
+  const result=runCli(root,['--version']);
+  assert.equal(result.status,0,result.stderr+result.stdout);
+  assert.equal(result.stdout.trim(),version);
 });
