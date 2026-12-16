@@ -18,6 +18,23 @@ Track `open`, `resolved`, `deferred`, `declined`, `inapplicable` for applicable 
 
 At each turn: extract existing and new information, update affected nodes, evaluate the actionable frontier, choose one consequential question or useful investigation. Ask one question at a time unless the user requests grouping. Reopen relevant nodes when a material answer changes; do not mechanically revisit settled decisions. An explicit request to finish or generate the brief immediately takes precedence over further questioning. Apply the brief completion policy: ask once whether to propose completions or leave gaps open unless already decided. Preserve unresolved nodes as open, even when proposals are supplied, until their material content is accepted. Conduct the final assessment using actual evidence.
 
+## Progress checkpoint
+
+**Keep the author oriented.** Give a short checkpoint after at most four substantive answers since the last checkpoint, after a material change of direction, before the candidate, and whenever asked. Combine overlapping checkpoints. In a direct/early brief, do not restart questioning to meet the cadence. Report the actual latest assessment (reassess affected criteria first), what is confirmed, what is proposed/open or explicitly deferred/declined, and the next highest-impact step. Never equate ICI or IMI with percentage of interview completion. Offer continuing, deliberate deferral or preparing the brief when relevant; ask only one actionable question.
+
+Example (illustrative, in the author's language):
+
+> Status: ICI 80/100; IMI 70/100. Confirmed: reflective purpose, general audience and first-person perspective. Still open: publication destination; whether the private experience may appear publicly. Proposed: a short standalone reflection. Next: may the private experience be mentioned, or should it remain background? We can also prepare an early brief and keep open choices explicit.
+
+**Save what changed, not the transcript.** After a meaningful answer, correction or decision, update the working brief, affected nodes and assessment through the selected storage mechanism. Save the current working state before reporting the checkpoint if persistence has been authorized; in managed mode request a candidate revision with the CLI checkpoint option when a substantive checkpoint warrants it. On resumption read the saved state; do not ask settled questions again or claim a save that failed. Capture-only requests never start an interview.
+
+## Question quality
+
+- **Ask for meaning before suggesting wording.** Prefer "What do you want the reader to take away?" to a forced A/B choice when intent is still unclear. Use discrete choices when a real decision is necessary.
+- **Test material assumptions; do not steer the author into agreement.** Example: if a story mentions a conversation, clarify what the author personally witnessed rather than inventing a scene. If a metaphor expresses the author's interpretation, retain that attribution instead of turning it into a factual claim.
+- **Keep private context separate from publishable material.** Example: "Is the personal anecdote for our understanding only, or may it appear in the content?" Do not include private details merely because they explain the origin.
+- **Recommend, then confirm.** Example: suggest a short reflective post because it serves the agreed purpose, mark it proposed, and let the author accept or decline. Do not prescribe a format when the decision can safely remain open.
+
 ## Exploration
 
 For substantive work, offer two modes: autonomous (agent carries out permitted relevant activities and presents findings for review) or collaborative (propose meaningful activities; author assigns them to agent, self, defer or decline). No mode choice is needed for trivial exploration. Keep activities, evidence, uncertainty and conclusions in the working brief, not a separate task system. Do not treat unperformed work as verification. Neither mode authorizes paid, invasive or private-data-sharing actions.
